@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Philonic</title>
+<meta name="claude:search" content="Philonic is a music app that finds the root key of a song, choir, voice or instrument, shows it in tonic solfa (doh, ray, me) and letters, lists the chords of the key, tracks key changes and transposes. Record a clip or upload audio. Works offline as one page. Similar to key detector or song key finder apps.">
+<meta name="theme-color" content="#002147">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4efe6;--card:#fffdf8;--ink:#231f1a;--muted:#6f665a;--accent:#1f5f4a;--gold:#c8553d;--line:#ddd3c2;--chip:#ebe4d3;--tint:#9cc5b3;--onaccent:#fffdf8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1815;--card:#24211d;--ink:#f2ece0;--muted:#a69d8e;--accent:#6fbf9d;--gold:#e8825f;--line:#38332c;--chip:#2e2a25;--tint:#3f6b58;--onaccent:#14110e}}
+:root[data-theme="dark"]{--bg:#1a1815;--card:#24211d;--ink:#f2ece0;--muted:#a69d8e;--accent:#6fbf9d;--gold:#e8825f;--line:#38332c;--chip:#2e2a25;--tint:#3f6b58;--onaccent:#14110e}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:18px 16px 48px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.logo{width:46px;height:46px;flex:none}
+h1{font:700 1.25rem/1.1 system-ui,sans-serif;margin:0}
+.sub{color:var(--muted);font-size:.85rem;margin:2px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.card h2{font:700 .8rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.seg button,.row button,.btn,.pill{font:600 .95rem system-ui,sans-serif;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);padding:11px 8px;cursor:pointer;text-align:center}
+.seg button[aria-pressed="true"]{border-color:#002147;background:var(--chip);color:var(--ink)}
+.primary{display:block;width:100%;border:0;border-radius:14px;padding:16px;font:700 1.05rem system-ui,sans-serif;background:#002147;color:#fff;cursor:pointer;margin-bottom:10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.btn{display:block}
+input[type=file]{position:absolute;opacity:0;width:0;height:0}
+button:focus-visible,.btn:focus-within,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+select{width:100%;font:1rem system-ui,sans-serif;padding:11px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+label.t{display:block;font-size:.8rem;color:var(--muted);margin:2px 0 4px}
+.status{min-height:1.4em;color:var(--muted);font-size:.9rem;margin:10px 0 0}
+.status.err{color:var(--ink);font-weight:600}
+.bigkey{font:700 2.9rem/1.05 Georgia,"Times New Roman",serif;margin:0 0 6px}
+.chip{display:inline-block;padding:4px 12px;border-radius:99px;background:var(--chip);color:var(--accent);font-weight:700;font-size:.85rem}
+.chip.High{background:#d9f4e3;color:#13683a}.chip.Low{background:#fde4df;color:#a1301f}.chip.Medium{background:#fff0cf;color:#8a5a00}
+.line{margin:10px 0 0;font-size:.95rem}.line b{color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.nt{min-width:42px;text-align:center;padding:6px 8px;border-radius:10px;background:var(--chip);font-weight:700}
+.nt small{display:block;font-weight:500;color:var(--muted);font-size:.7rem}
+.bars{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:110px;margin:6px 0 4px;border-bottom:2px solid var(--line)}
+.bar{background:var(--line);border-radius:4px 4px 0 0;min-height:3px;transition:height .12s}
+.bar.in{background:var(--tint)}.bar.root{background:var(--accent)}
+.labels{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;text-align:center;font-size:.72rem;font-weight:700}
+.labels small{display:block;font-weight:500;color:var(--muted);font-size:.62rem}
+ol{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}li:last-child{border:0}li span:last-child{color:var(--muted)}
+details{border-bottom:1px solid var(--line);padding:8px 0}summary{cursor:pointer;font-weight:600}details p{margin:6px 0;font-size:.9rem}
+.small{font-size:.85rem;padding:8px 12px}
+.note{font-size:.82rem;color:var(--muted);margin:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><svg class="logo" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="22" fill="#002147"/><g stroke="#fff" stroke-opacity=".25" stroke-width="1.1"><path d="M8 24H88M8 34H88M8 44H88M8 54H88M8 64H88"/></g><g stroke="#fff" fill="none" stroke-linecap="round"><path d="M19.5 50V70M24.5 48.5V68.5" stroke-width="1.8"/><path d="M15 57.5L29 54.5M15 66.5L29 63.5" stroke-width="3.2"/><path d="M73.2 76V58C73.6 65 82 65 81 72" stroke-width="2.3"/></g><ellipse cx="68" cy="76" rx="5.4" ry="3.9" transform="rotate(-22 68 76)" fill="#fff"/><rect x="39.8" y="43" width="6.6" height="37" rx="3.3" fill="#fff"/><g transform="rotate(-22 56 38)"><ellipse cx="56" cy="38" rx="19" ry="14" fill="#fff"/><ellipse cx="56" cy="38" rx="11" ry="6.2" fill="#002147"/></g></svg><div><h1>Philonic</h1></div></header>
+
+<section id="pA">
+<div class="card">
+  <h2>1. What are you analysing?</h2>
+  <div class="seg"><button id="mvoice" aria-pressed="true">One voice or instrument</button><button id="msong" aria-pressed="false">Choir, chords or song</button></div>
+  <label class="t" for="inst">Instrument</label>
+  <select id="inst"></select>
+</div>
+<div class="card">
+  <h2>2. Capture the sound</h2>
+  <label class="primary" style="text-align:center">Record clip<input type="file" id="rec" accept="audio/*" capture></label>
+  <div class="row" style="margin-bottom:0"><label class="btn">Upload audio<input type="file" id="file" accept="audio/*"></label><button id="mic">Listen live</button></div>
+  <p class="status" id="status" role="status" aria-live="polite">Record 20 to 30 seconds of clear sound, or upload a file.</p>
+</div>
+<div class="card" id="res">
+  <h2>Result</h2>
+  <div class="bigkey" id="key">–</div>
+  <span class="chip" id="conf">No key yet</span>
+  <p class="line" id="doh"></p><p class="line" id="ikey"></p>
+  <div id="scaleBox" hidden><div class="chips" id="scale"></div><p class="note" style="margin-top:12px">Chords in this key</p><div class="chips" id="chords"></div></div>
+  <div class="bars" id="bars" aria-label="Note strength"></div><div class="labels" id="labels"></div>
+  <div id="tlBox" hidden><p class="note" style="margin-top:14px">Key through the recording</p><div class="chips" id="tl"></div></div>
+  <div class="row" style="margin:14px 0 0"><button id="share">Share result</button><button id="reset">Reset</button></div>
+</div>
+<div class="card"><h2>Closest matches</h2><ol id="cands"><li><span>Waiting for sound</span><span></span></li></ol></div>
+<div class="card" id="txCard" hidden><h2>Transpose</h2>
+  <label class="t" for="txsel">Move this song to key</label><select id="txsel"></select>
+  <p class="line" id="txout"></p></div>
+<div class="card"><h2>History</h2><div id="hist"></div><div class="row" style="margin:10px 0 0"><button class="small" id="clearhist">Clear history</button></div></div>
+<p class="note">Longer, cleaner recordings give better results. Noise is filtered automatically and your original recording is never changed. Everything runs on this device.</p>
+</section>
+
+</main>
+<script>
+(function(){
+var SH=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],FL=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+var FLM={1:1,3:1,5:1,8:1,10:1},FLN={0:1,2:1,3:1,5:1,7:1,10:1};
+var SOL=['d','di','r','ri','m','f','fi','s','si','l','li','t'];
+function useFlat(k,minor){return !!(minor?FLN:FLM)[k]}
+function nn(pc,fl){return (fl?FL:SH)[((pc%12)+12)%12]}
+var KKM=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],KKN=[6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
+var TPM=[5,2,3.5,2,4.5,4,2,4.5,2,3.5,1.5,4],TPN=[5,2,3.5,4.5,2,4,2,4.5,3.5,2,1.5,4];
+var MAJ_S=[0,2,4,5,7,9,11],MIN_S=[0,2,3,5,7,8,10];
+var CFG={swV:1.0,swS:0.8,wb:0.12,we:0.08,peak:4,hmax:6,amode:2,wwin:50,nf:1,sf:0.9};
+var N=16384,mode='voice',shift=0,instLabel='Concert pitch',NZ=null;
+var $=function(id){return document.getElementById(id)};
+var statusEl=$('status'),barsEl=$('bars'),labelsEl=$('labels');
+var ctx=null,stream=null,timer=null,busy=false,last=null,dur=0;
+function zN(n){return new Float64Array(n)}
+var acc;
+function resetAcc(np){np=np||0;var P=[],pn=[];for(var i=0;i<np;i++){P.push(zN(36));pn.push(0)}acc={B:zN(36),Bs:zN(36),Be:zN(36),P:P,pn:pn,np:np,n:0}}
+resetAcc(0);
+for(var i=0;i<12;i++){barsEl.appendChild(document.createElement('div')).className='bar';labelsEl.appendChild(document.createElement('div'))}
+var barEls=barsEl.children,labEls=labelsEl.children;
+function setStatus(t,err){statusEl.textContent=t;statusEl.className='status'+(err?' err':'')}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+
+// ---- Instruments (transposing) ----
+var INST=[['Concert pitch (piano, violin, flute, trombone, voice)',0],['B\u266d trumpet',2],['B\u266d clarinet',2],['B\u266d soprano sax',2],['B\u266d tenor sax',2],['B\u266d bass clarinet',2],['E\u266d alto sax',9],['E\u266d baritone sax',9],['E\u266d clarinet',9],['F French horn',7],['F English horn',7],['A clarinet',3],['D trumpet',10],['G alto flute',5]];
+var instEl=$('inst');
+INST.forEach(function(x,i){var o=el('option','',x[0]);o.value=i;instEl.appendChild(o)});
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);return true}catch(e){return false}}
+var histOK=store('kf_test','1')===true;
+function setInst(i){i=parseInt(i,10);if(!(i>=0&&i<INST.length))i=0;shift=INST[i][1];instLabel=INST[i][0].split(' (')[0];instEl.value=i;store('kf_inst',String(i))}
+setInst(store('kf_inst'));
+
+// ---- FFT ----
+var win=new Float32Array(N);for(var i=0;i<N;i++)win[i]=0.5-0.5*Math.cos(2*Math.PI*i/(N-1));
+var cosT=new Float32Array(N/2),sinT=new Float32Array(N/2);
+for(var i=0;i<N/2;i++){cosT[i]=Math.cos(2*Math.PI*i/N);sinT[i]=-Math.sin(2*Math.PI*i/N)}
+var rev=new Uint16Array(N);
+(function(){var bits=Math.log2(N);for(var i=0;i<N;i++){var r=0,x=i;for(var j=0;j<bits;j++){r=(r<<1)|(x&1);x>>=1}rev[i]=r}})();
+var re=new Float32Array(N),im=new Float32Array(N),M=new Float32Array(N/2+2),PS=new Float64Array(N/2+3);
+function fft(){
+  for(var size=2;size<=N;size<<=1){
+    var half=size>>1,step=N/size;
+    for(var s=0;s<N;s+=size){
+      for(var k=0,t=0;k<half;k++,t+=step){
+        var a=s+k,c=a+half,tr=re[c]*cosT[t]-im[c]*sinT[t],ti=re[c]*sinT[t]+im[c]*cosT[t];
+        re[c]=re[a]-tr;im[c]=im[a]-ti;re[a]+=tr;im[a]+=ti;
+      }
+    }
+  }
+}
+function loadFrame(samples,off){var e=0;for(var i=0;i<N;i++){var v=samples[off+i];e+=v*v;re[rev[i]]=v*win[i];im[rev[i]]=0}return Math.sqrt(e/N)}
+
+// ---- Automatic noise filter: steady tones (mains hum, whistles, fan whine)
+// sit on the same frequencies in almost every moment of a recording, while
+// music keeps changing. Those fixed frequencies are ignored during analysis.
+// The recording itself is never changed.
+function buildNoise(mono,sr,positions){
+  NZ=null;if(!CFG.nf||positions.length<8)return;
+  var pick=positions.length>120?positions.filter(function(_,i){return i%Math.ceil(positions.length/120)===0}):positions;
+  var binHz=sr/N,hi=Math.min(Math.floor(3000/binHz),N/2-2),cnt=new Uint16Array(N/2+2),used=0,i,W=Math.max(4,Math.round(CFG.wwin/binHz));
+  pick.forEach(function(p){
+    if(loadFrame(mono,p)<0.004)return;fft();used++;
+    for(i=0;i<=hi+1;i++)M[i]=Math.sqrt(re[i]*re[i]+im[i]*im[i]);
+    PS[0]=0;for(i=0;i<=hi+1;i++)PS[i+1]=PS[i]+M[i];
+    for(i=2;i<=hi;i++){
+      if(!(M[i]>M[i-1]&&M[i]>=M[i+1]))continue;
+      var a0=Math.max(0,i-W),b0=Math.min(hi+1,i+W);
+      if(M[i]/((PS[b0+1]-PS[a0])/(b0-a0+1)+1e-9)>=CFG.peak)cnt[i]++;
+    }
+  });
+  if(used<8)return;
+  var st=new Uint8Array(N/2+2),any=0;
+  for(i=2;i<=hi;i++){if(cnt[i-1]+cnt[i]+cnt[i+1]>=CFG.sf*used){st[i-1]=1;st[i]=1;st[i+1]=1;any=1}}
+  NZ=any?st:null;
+}
+
+// ---- One frame: spectral peaks, each note credited for its overtones,
+// kept in 36 bins (a third of a semitone each) so tuning can be corrected.
+function frameAdd(samples,off,sr,frac,decay){
+  if(loadFrame(samples,off)<0.004)return false;
+  fft();
+  var binHz=sr/N,hi=Math.min(Math.floor(3000/binHz),N/2-2),lo=Math.max(2,Math.ceil(60/binHz)),i;
+  for(i=0;i<=hi+1;i++){var m=Math.sqrt(re[i]*re[i]+im[i]*im[i]);if(NZ&&NZ[i])m=0;M[i]=m}
+  PS[0]=0;for(i=0;i<=hi+1;i++)PS[i+1]=PS[i]+M[i];
+  var W=Math.max(4,Math.round(CFG.wwin/binHz)),sw=mode==='voice'?CFG.swV:CFG.swS;
+  var F=zN(36),FB=zN(36),tf=0,tb=0,pk=0;
+  for(i=lo;i<=hi;i++){
+    if(!(M[i]>M[i-1]&&M[i]>=M[i+1]))continue;
+    var a0=Math.max(0,i-W),b0=Math.min(hi+1,i+W),mean=(PS[b0+1]-PS[a0])/(b0-a0+1),w=M[i]/(mean+1e-9);
+    if(w<CFG.peak)continue;
+    pk++;
+    var amp=CFG.amode===2?w:Math.log(w),d=M[i-1]-2*M[i]+M[i+1],dl=d<0?0.5*(M[i-1]-M[i+1])/d:0;
+    if(Math.abs(dl)>0.5)dl=0;
+    var f=(i+dl)*binHz,midi=12*Math.log2(f/440)+69;
+    for(var h=1;h<=CFG.hmax;h++){
+      if(f/h<60)break;
+      var m2=midi-12*Math.log2(h),wt=amp*Math.pow(sw,h-1);
+      F[((Math.round(m2*3)%36)+36)%36]+=wt;tf+=wt;
+    }
+    if(f<260){FB[((Math.round(midi*3)%36)+36)%36]+=amp;tb+=amp}
+  }
+  if(tf<=0||pk<2)return false;
+  var j;
+  if(decay<1){for(j=0;j<36;j++){acc.B[j]*=decay;acc.Bs[j]*=decay}}
+  for(j=0;j<36;j++){acc.B[j]+=F[j]/tf;if(tb>0)acc.Bs[j]+=FB[j]/tb}
+  if(frac>=0&&acc.np){
+    var pi=Math.min(acc.np-1,Math.floor(frac*acc.np));
+    for(j=0;j<36;j++){acc.P[pi][j]+=F[j]/tf;if(frac>=0.85)acc.Be[j]+=F[j]/tf}
+    acc.pn[pi]++;
+  }
+  acc.n++;return true;
+}
+
+function sum(a){var s=0;for(var i=0;i<a.length;i++)s+=a[i];return s}
+function tuneShift(B){var best=0,bv=-1;for(var s=-1;s<=1;s++){var v=0;for(var k=0;k<12;k++)v+=B[((3*k+s)%36+36)%36];if(v>bv){bv=v;best=s}}return best}
+function fold(B,s){var c=zN(12);for(var k=0;k<12;k++)for(var d=-1;d<=1;d++)c[k]+=B[((3*k+s+d)%36+36)%36];return c}
+function corr(a,b){
+  var n=a.length,ma=0,mb=0,i;for(i=0;i<n;i++){ma+=a[i];mb+=b[i]}ma/=n;mb/=n;
+  var num=0,da=0,db=0;for(i=0;i<n;i++){var x=a[i]-ma,y=b[i]-mb;num+=x*y;da+=x*x;db+=y*y}
+  return da&&db?num/Math.sqrt(da*db):0;
+}
+function rot(p,k){var q=[];for(var i=0;i<12;i++)q.push(p[(i-k+12)%12]);return q}
+function rank(c,bass,end){
+  var bm=bass?Math.max.apply(null,bass):0,em=end?Math.max.apply(null,end):0,out=[];
+  for(var k=0;k<12;k++)for(var m=0;m<2;m++){
+    var r=(corr(c,rot(m?KKN:KKM,k))+corr(c,rot(m?TPN:TPM,k)))/2;
+    out.push({k:k,minor:!!m,r:r,score:r+(bm?CFG.wb*bass[k]/bm:0)+(em?CFG.we*end[k]/em:0)});
+  }
+  out.sort(function(a,b){return b.score-a.score});
+  return out;
+}
+function kname(c){return nn(c.k,useFlat(c.k,c.minor))+(c.minor?' minor':' major')}
+function dohOf(c){return c.minor?(c.k+3)%12:c.k}
+
+function analyse(){
+  var s=tuneShift(acc.B),c=fold(acc.B,s),bass=sum(acc.Bs)>0?fold(acc.Bs,s):null,end=sum(acc.Be)>0?fold(acc.Be,s):null;
+  var r=rank(c,bass,end),best=r[0],second=null,i;
+  var rel=best.minor?{k:(best.k+3)%12,minor:false}:{k:(best.k+9)%12,minor:true};
+  for(i=1;i<r.length;i++){if(!(r[i].k===rel.k&&r[i].minor===rel.minor)){second=r[i];break}}
+  var gap=second?best.score-second.score:0,agree=0,total=0,parts=[];
+  for(var j=0;j<acc.np;j++){
+    if(acc.pn[j]<3||sum(acc.P[j])<=0){parts.push(null);continue}
+    var pb=rank(fold(acc.P[j],s),null,null)[0];parts.push(pb);total++;
+    if(pb.k===best.k&&pb.minor===best.minor)agree++;
+  }
+  var q,fr=total?agree/total:0;
+  if(total>=2)q=(fr>=0.8&&best.r>0.7&&gap>0.04)?'High':(fr>=0.5&&best.r>0.55)?'Medium':'Low';
+  else q=(best.r>0.8&&gap>0.06)?'High':best.r>0.6?'Medium':'Low';
+  return {c:c,r:r,best:best,q:q,agree:agree,total:total,gap:gap,parts:parts};
+}
+
+// ---- Solfa, scale, chords ----
+function chordsOf(c){
+  var sc=c.minor?MIN_S:MAJ_S,fl=useFlat(c.k,c.minor),q=c.minor?['m','d','M','m','m','M','M']:['M','m','m','M','M','m','d'];
+  var rn=c.minor?['i','ii\u00b0','III','iv','v','VI','VII']:['I','ii','iii','IV','V','vi','vii\u00b0'];
+  return sc.map(function(s,i){return {rn:rn[i],name:nn(c.k+s,fl)+(q[i]==='m'?'m':q[i]==='d'?'dim':'')}});
+}
+function chipRow(box,items){box.innerHTML='';items.forEach(function(it){var d=el('div','nt',it[0]);d.appendChild(el('small','',it[1]));box.appendChild(d)})}
+function mmss(t){t=Math.round(t);return Math.floor(t/60)+':'+('0'+(t%60)).slice(-2)}
+
+function render(){
+  if(acc.n<4)return;
+  var a=analyse();last=a;var b=a.best,fl=useFlat(b.k,b.minor),doh=dohOf(b),i,mx=0;
+  for(i=0;i<12;i++)mx=Math.max(mx,a.c[i]);if(!mx)return;
+  var scs=(b.minor?MIN_S:MAJ_S).map(function(s){return (b.k+s)%12});
+  for(i=0;i<12;i++){
+    var pc=(doh+i)%12;
+    barEls[i].style.height=Math.max(3,a.c[pc]/mx*100)+'%';
+    barEls[i].className='bar'+(pc===b.k?' root':scs.indexOf(pc)>=0?' in':'');
+    labEls[i].textContent=SOL[i];labEls[i].appendChild(el('small','',nn(pc,fl)));
+  }
+  $('key').textContent=kname(b);
+  var cf=$('conf');cf.className='chip '+a.q;cf.textContent=a.q+' confidence'+(a.total>=2?' \u00b7 '+a.agree+' of '+a.total+' sections agree':acc.n<20?' \u00b7 keep going':'');
+  $('doh').innerHTML=b.minor?'Doh = <b>'+nn(doh,useFlat(doh,false))+'</b> \u00b7 Lah = <b>'+nn(b.k,fl)+'</b> (minor, lah-based)':'Doh = <b>'+nn(b.k,fl)+'</b>';
+  var wk=(b.k+shift)%12;
+  $('ikey').innerHTML=shift?'Written for '+instLabel+': <b>'+nn(wk,useFlat(wk,b.minor))+(b.minor?' minor':' major')+'</b>':'';
+  $('scaleBox').hidden=false;
+  chipRow($('scale'),scs.map(function(pc,i){return [nn(pc,fl),(b.minor?['l','t','d','r','m','f','s']:['d','r','m','f','s','l','t'])[i]]}));
+  chipRow($('chords'),chordsOf(b).map(function(c){return [c.name,c.rn]}));
+  var ul=$('cands');ul.innerHTML='';
+  for(var j=0;j<3;j++){var li=el('li'),r=a.r[j];li.appendChild(el('span','',kname(r)));li.appendChild(el('span','','Fit '+Math.max(0,Math.round(r.r*100))+'%'));ul.appendChild(li)}
+  // key changes: smooth lone odd sections, then merge runs
+  var seq=a.parts.map(function(p){return p?p.k*2+(p.minor?1:0):-1}),ok=[];
+  for(i=0;i<seq.length;i++)if(seq[i]>=0)ok.push(i);
+  var sm=ok.map(function(ix){return seq[ix]});
+  for(i=1;i<sm.length-1;i++)if(sm[i]!==sm[i-1]&&sm[i-1]===sm[i+1])sm[i]=sm[i-1];
+  var runs=[];
+  ok.forEach(function(ix,n){var l=runs[runs.length-1];if(l&&l.v===sm[n])l.e=ix;else runs.push({v:sm[n],s:ix,e:ix})});
+  var tb=$('tlBox');
+  if(dur>0&&runs.length>=1&&a.total>=3){
+    tb.hidden=false;var per=dur/acc.np;
+    chipRow($('tl'),runs.map(function(r){var k=r.v>>1,m=r.v&1;return [nn(k,useFlat(k,!!m))+(m?'m':''),mmss(r.s*per)+'\u2013'+mmss((r.e+1)*per)]}));
+  }else tb.hidden=true;
+  $('txCard').hidden=false;txUpdate();
+}
+
+function clearAll(){
+  resetAcc(0);last=null;dur=0;NZ=null;
+  $('key').textContent='\u2013';$('conf').className='chip';$('conf').textContent='No key yet';$('doh').textContent='';$('ikey').textContent='';
+  $('scaleBox').hidden=true;$('tlBox').hidden=true;$('txCard').hidden=true;
+  for(var i=0;i<12;i++){barEls[i].style.height='3px';barEls[i].className='bar';labEls[i].textContent=''}
+  $('cands').innerHTML='<li><span>Waiting for sound</span><span></span></li>';
+}
+
+// ---- Transpose ----
+(function(){var s=$('txsel');for(var k=0;k<12;k++){var o=el('option','',nn(k,useFlat(k,false)));o.value=k;s.appendChild(o)}})();
+function txUpdate(){
+  if(!last)return;var b=last.best,t=parseInt($('txsel').value,10),d=((t-b.k)%12+12)%12,fl=useFlat(t,b.minor);
+  var nb={k:t,minor:b.minor},ch=chordsOf(nb).map(function(c){return c.rn+' '+c.name}).join('   ');
+  var dir=d===0?'Same key.':d<=6?'Up '+d+' semitone'+(d>1?'s':'')+'.':'Down '+(12-d)+(12-d>1?' semitones.':' semitone.');
+  var capo=d>0&&d<=7?' Capo on fret '+d+' with the original chord shapes gives this key.':'';
+  $('txout').textContent=kname(b)+' \u2192 '+nn(t,fl)+(b.minor?' minor':' major')+'. '+dir+capo+' Chords: '+ch;
+}
+$('txsel').onchange=txUpdate;
+
+// ---- History ----
+function loadHist(){try{return JSON.parse(store('kf_hist')||'[]')}catch(e){return[]}}
+function saveHist(label){
+  if(!histOK||!last)return;var a=last,b=a.best,wk=(b.k+shift)%12;
+  var rec={id:Date.now(),ts:new Date().toLocaleString(),label:label,mode:mode,key:kname(b),conf:a.q,
+    agree:a.total>=2?a.agree+' of '+a.total+' sections agree':'',top:a.r.slice(0,3).map(function(c){return kname(c)+' '+Math.max(0,Math.round(c.r*100))+'%'}),
+    inst:instLabel,wkey:shift?nn(wk,useFlat(wk,b.minor))+(b.minor?' minor':' major'):''};
+  var h=loadHist();h.unshift(rec);store('kf_hist',JSON.stringify(h.slice(0,40)));drawHist();
+}
+function drawHist(){
+  var box=$('hist'),h=loadHist();box.innerHTML='';
+  if(!histOK){box.textContent='History cannot be saved in this browser.';return}
+  if(!h.length){box.textContent='Nothing saved yet. Each analysis is saved here on this device.';return}
+  h.forEach(function(r){
+    var d=el('details'),s=el('summary','',r.key+' ('+r.conf+') - '+r.ts);d.appendChild(s);
+    d.appendChild(el('p','',r.label+'. Mode: '+(r.mode==='voice'?'One voice or instrument':'Choir, chords or song')+'. Closest: '+r.top.join(', ')+'.'+(r.agree?' '+r.agree+'.':'')+(r.wkey?' '+r.inst+' reads: '+r.wkey+'.':'')));
+    var del=el('button','small','Delete this entry');del.onclick=function(){store('kf_hist',JSON.stringify(loadHist().filter(function(x){return x.id!==r.id})));drawHist()};
+    d.appendChild(del);box.appendChild(d);
+  });
+}
+
+// ---- Microphone (works in the installed app; some browsers block it) ----
+function stopMic(){
+  if(timer){clearInterval(timer);timer=null}
+  if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
+  if(ctx){ctx.close();ctx=null}
+  $('mic').textContent='Listen live';
+}
+$('mic').onclick=function(){
+  if(timer){stopMic();if(acc.n>=20)saveHist('Live microphone');setStatus('Stopped. Result kept on screen.');return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setStatus('Live listening is not available here. Tap Record clip instead.',true);return}
+  clearAll();
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(function(s){
+    stream=s;ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.resume)ctx.resume();
+    var an=ctx.createAnalyser();an.fftSize=N;ctx.createMediaStreamSource(s).connect(an);
+    var buf=new Float32Array(N),sr=ctx.sampleRate;$('mic').textContent='Stop';
+    setStatus('Listening. Keep going for 15 to 30 seconds.');
+    timer=setInterval(function(){an.getFloatTimeDomainData(buf);if(frameAdd(buf,0,sr,-1,0.985))render()},150);
+  }).catch(function(){setStatus('Live listening is blocked on this page. Tap Record clip instead.',true)});
+};
+
+// ---- Recorded clip or uploaded file ----
+var onFile=function(e){
+  var f=e.target.files&&e.target.files[0];if(!f)return;
+  if(timer)stopMic();
+  clearAll();setStatus('Reading '+f.name+'\u2026');
+  var rd=new FileReader();
+  rd.onerror=function(){setStatus('Could not read that file.',true)};
+  rd.onload=function(){
+    var AC=window.AudioContext||window.webkitAudioContext,dc=new AC();
+    dc.decodeAudioData(rd.result,function(ab){
+      var sr=ab.sampleRate,len=ab.length,ch=ab.numberOfChannels,mono=new Float32Array(len);
+      for(var c=0;c<ch;c++){var d=ab.getChannelData(c);for(var i=0;i<len;i++)mono[i]+=d[i]/ch}
+      dc.close();
+      if(len<N){setStatus('That clip is too short. Use at least a few seconds.',true);return}
+      dur=len/sr;var np=Math.max(3,Math.min(10,Math.round(dur/8)));resetAcc(np);
+      var span=Math.max(1,len-N),step=Math.max(N/2,Math.floor(span/400)),pos=0,pl=[];
+      for(var p=0;p+N<=len;p+=step)pl.push(p);
+      setStatus('Cleaning and analysing\u2026');busy=true;
+      setTimeout(function(){
+        buildNoise(mono,sr,pl);
+        (function run(){
+          var n=0;
+          while(pos+N<=len&&n<10){frameAdd(mono,pos,sr,pos/span,1);pos+=step;n++}
+          render();
+          if(pos+N<=len&&busy)setTimeout(run,0);
+          else{busy=false;NZ=null;if(acc.n<4)setStatus('Not enough clear sound found in that file.',true);else{saveHist(f.name);setStatus('Done. Analysed '+f.name+'.')}}
+        })();
+      },20);
+    },function(){setStatus('That file could not be decoded. Try an MP3, WAV, or M4A file.',true)});
+  };
+  rd.readAsArrayBuffer(f);e.target.value='';
+};
+$('file').onchange=onFile;$('rec').onchange=onFile;
+function setMode(m){mode=m;$('mvoice').setAttribute('aria-pressed',m==='voice');$('msong').setAttribute('aria-pressed',m==='song');clearAll();setStatus('Mode changed. Record or upload again.')}
+$('mvoice').onclick=function(){setMode('voice')};$('msong').onclick=function(){setMode('song')};
+instEl.onchange=function(){setInst(instEl.value);render()};
+$('reset').onclick=function(){busy=false;stopMic();clearAll();setStatus('Record 20 to 30 seconds of clear sound, or upload a file.')};
+$('clearhist').onclick=function(){store('kf_hist','[]');drawHist()};
+$('share').onclick=function(){
+  if(!last){setStatus('Analyse something first, then share.',true);return}
+  var b=last.best,t='Key: '+kname(b)+' ('+last.q+' confidence). '+(b.minor?'Lah = '+nn(b.k,useFlat(b.k,true)):'Doh = '+nn(b.k,useFlat(b.k,false)))+'. Found with Philonic.';
+  if(navigator.share)navigator.share({text:t}).catch(function(){});
+  else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){setStatus('Result copied. Paste it anywhere to share.')},function(){setStatus(t)});
+  else setStatus(t);
+};
+drawHist();
+
+//TESTHOOK
+})();
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+</body>
+</html>
