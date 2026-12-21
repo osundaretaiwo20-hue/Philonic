@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Philonic Voice Check</title>
+<meta name="claude:search" content="Voice check page of Philonic: record live or upload speaking and singing, and it finds your voice range, voice type (soprano, mezzo-soprano, alto, tenor, baritone, bass), pitch accuracy, vibrato, steadiness, tone clarity and speaking pitch. Works offline.">
+<meta name="theme-color" content="#002147">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f4efe6;--card:#fffdf8;--ink:#231f1a;--muted:#6f665a;--blue:#002147;--accent:#1f5f4a;--gold:#c8553d;--line:#ddd3c2;--chip:#ebe4d3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1815;--card:#24211d;--ink:#f2ece0;--muted:#a69d8e;--accent:#6fbf9d;--gold:#e8825f;--line:#38332c;--chip:#2e2a25}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:18px 16px 48px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.logo{width:46px;height:46px;flex:none}
+h1{font:700 1.2rem/1.15 system-ui,sans-serif;margin:0}
+a.back{display:inline-block;margin:4px 0 14px;color:var(--ink);font-weight:600;text-decoration:none;border:2px solid var(--line);border-radius:12px;padding:8px 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.card h2{font:700 .8rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
+.card p{margin:6px 0}
+.how{font-size:.92rem;color:var(--muted)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+button,.btn{font:600 .95rem system-ui,sans-serif;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);padding:12px 8px;cursor:pointer;text-align:center;display:block}
+button.go{background:#002147;border-color:#002147;color:#fff}
+button.rec{background:#b3261e;border-color:#b3261e;color:#fff}
+input[type=file]{position:absolute;opacity:0;width:0;height:0}
+button:focus-visible,.btn:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.slot .done{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:99px;background:#d9f4e3;color:#13683a;font-size:.78rem;font-weight:700}
+.st{font-size:.88rem;color:var(--muted);min-height:1.3em;margin:8px 0 0}
+.live{text-align:center}
+.live .nt{font:700 3rem/1 Georgia,serif;margin:4px 0}
+.live .hz{color:var(--muted);font-size:.9rem}
+.meter{position:relative;height:14px;border-radius:7px;background:var(--chip);margin:10px 4px 4px}
+.meter i{position:absolute;top:-3px;width:4px;height:20px;border-radius:2px;background:var(--gold);left:50%}
+.meter b{position:absolute;left:50%;top:0;width:2px;height:14px;background:var(--ink);opacity:.4}
+.big{font:700 2.6rem/1.1 Georgia,serif;margin:2px 0 6px}
+.chip{display:inline-block;padding:4px 12px;border-radius:99px;background:var(--chip);font-weight:700;font-size:.85rem}
+.chip.good{background:#d9f4e3;color:#13683a}.chip.mid{background:#fff0cf;color:#8a5a00}.chip.low{background:#fde4df;color:#a1301f}
+.bars div{display:grid;grid-template-columns:118px 1fr 40px;gap:8px;align-items:center;margin:5px 0;font-size:.88rem}
+.bars .tr{height:10px;border-radius:5px;background:var(--chip);overflow:hidden}.bars .tr i{display:block;height:100%;background:#002147}
+@media (prefers-color-scheme:dark){.bars .tr i{background:#8fb3e8}}
+dl{margin:0}dt{font-weight:700;margin-top:10px}dd{margin:2px 0 0;color:var(--muted);font-size:.92rem}
+dt .chip{margin-left:8px;font-size:.75rem;padding:2px 9px}
+.warn{background:var(--chip);border-radius:12px;padding:10px 12px;font-size:.9rem;margin:8px 0}
+.note{font-size:.82rem;color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg class="logo" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="22" fill="#002147"/><g stroke="#fff" stroke-opacity=".25" stroke-width="1.1"><path d="M8 24H88M8 34H88M8 44H88M8 54H88M8 64H88"/></g><g stroke="#fff" fill="none" stroke-linecap="round"><path d="M19.5 50V70M24.5 48.5V68.5" stroke-width="1.8"/><path d="M15 57.5L29 54.5M15 66.5L29 63.5" stroke-width="3.2"/><path d="M73.2 76V58C73.6 65 82 65 81 72" stroke-width="2.3"/></g><ellipse cx="68" cy="76" rx="5.4" ry="3.9" transform="rotate(-22 68 76)" fill="#fff"/><rect x="39.8" y="43" width="6.6" height="37" rx="3.3" fill="#fff"/><g transform="rotate(-22 56 38)"><ellipse cx="56" cy="38" rx="19" ry="14" fill="#fff"/><ellipse cx="56" cy="38" rx="11" ry="6.2" fill="#002147"/></g></svg>
+<h1>Check your voice range and quality</h1>
+</header>
+<a class="back" href="./">&larr; Back to Philonic</a>
+
+<div class="card how">
+<h2>How it works</h2>
+<p>Record or upload any of the four tasks below. One is enough to start, and each extra one makes the result more reliable. Use a quiet room and hold the phone about a hand's length from your mouth.</p>
+</div>
+
+<div class="card slot" id="s-speak"><h2>1. Speaking voice <span class="done" hidden>Done</span></h2>
+<p>Say naturally for about 10 seconds: "The quick brown fox jumps over the lazy dog. I am checking my voice today."</p>
+<div class="row"><button class="go" data-live="speak">Record live</button><label class="btn">Upload<input type="file" accept="audio/*" data-up="speak"></label></div><p class="st"></p></div>
+
+<div class="card slot" id="s-glide"><h2>2. Slide (siren) <span class="done" hidden>Done</span></h2>
+<p>Sing "oo" sliding slowly from your lowest comfortable note up to your highest, then back down. Take about 10 seconds. Don't strain.</p>
+<div class="row"><button class="go" data-live="glide">Record live</button><label class="btn">Upload<input type="file" accept="audio/*" data-up="glide"></label></div><p class="st"></p></div>
+
+<div class="card slot" id="s-hold"><h2>3. Held notes <span class="done" hidden>Done</span></h2>
+<p>Sing "ah" on at least five different steady notes, about 3 seconds each, from low to high. Rest between notes.</p>
+<div class="row"><button class="go" data-live="hold">Record live</button><label class="btn">Upload<input type="file" accept="audio/*" data-up="hold"></label></div><p class="st"></p></div>
+
+<div class="card slot" id="s-song"><h2>4. A song <span class="done" hidden>Done</span></h2>
+<p>Sing any song you know, in the key that feels natural, for about 20 seconds.</p>
+<div class="row"><button class="go" data-live="song">Record live</button><label class="btn">Upload<input type="file" accept="audio/*" data-up="song"></label></div><p class="st"></p></div>
+
+<div class="card live" id="live" hidden><h2 id="livet">Recording</h2>
+<div class="nt" id="lnote">&ndash;</div><div class="hz" id="lhz">Sing or speak now</div>
+<div class="meter"><b></b><i id="lneedle"></i></div><div class="note">flat &larr; &rarr; sharp</div>
+<div class="row"><button class="rec" id="stop">Stop and analyse</button><button id="cancel">Cancel</button></div></div>
+
+<div id="out" hidden>
+<div class="card"><h2>Your voice type</h2><div class="big" id="vt"></div><span class="chip" id="vconf"></span>
+<p id="vnote"></p><div class="bars" id="vbars"></div><p id="satb"></p></div>
+<div class="card"><h2>Your range</h2><dl id="rng"></dl></div>
+<div class="card"><h2>Singing quality</h2><dl id="qual"></dl></div>
+<div class="card" id="spk" hidden><h2>Speaking voice</h2><dl id="spkd"></dl></div>
+<div class="card"><h2>Notes on this analysis</h2><div id="warn"></div>
+<p class="note">Voice type is an estimate from range and where your voice sits. A voice teacher can also judge tone and where your voice changes register. Results for children and teenagers are provisional, because their voices are still changing. This is not a medical check.</p></div>
+</div>
+<div class="row"><button id="reset">Start again</button><a class="btn" href="./" style="text-decoration:none;color:var(--ink)">Back to Philonic</a></div>
+</main>
+<script>
+(function(){
+var NOTE=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+var $=function(id){return document.getElementById(id)};
+function mname(m){m=Math.round(m);return NOTE[((m%12)+12)%12]+(Math.floor(m/12)-1)}
+function hz2m(f){return 12*Math.log2(f/440)+69}
+function pct(a,p){if(!a.length)return NaN;var s=a.slice().sort(function(x,y){return x-y});return s[Math.min(s.length-1,Math.max(0,Math.floor(p*(s.length-1)+.5)))]}
+function med(a){return pct(a,.5)}
+function mean(a){var s=0;for(var i=0;i<a.length;i++)s+=a[i];return a.length?s/a.length:NaN}
+function sd(a){var m=mean(a),s=0;for(var i=0;i<a.length;i++)s+=(a[i]-m)*(a[i]-m);return a.length>1?Math.sqrt(s/(a.length-1)):0}
+
+// ================= DSP =================
+// 1) remove rumble (70 Hz high-pass), 2) halve the sample rate for speed
+function prep(x,sr){
+  var n=x.length,y=new Float32Array(n),a=Math.exp(-2*Math.PI*70/sr),px=0,py=0,i;
+  for(i=0;i<n;i++){var v=x[i];py=a*(py+v-px);px=v;y[i]=py}
+  if(sr>=32000){var m=n>>1,z=new Float32Array(m);for(i=0;i<m;i++)z[i]=0.5*(y[2*i]+y[2*i+1]);return {x:z,sr:sr/2}}
+  return {x:y,sr:sr};
+}
+var cm=null;
+// YIN pitch candidates for one frame (cumulative mean normalised difference)
+function yin(x,p,sr,W,tmin,tmax){
+  if(!cm||cm.length<tmax+2)cm=new Float32Array(tmax+2);
+  var run=0,tau,j;cm[0]=1;
+  for(tau=1;tau<=tmax;tau++){
+    var s=0;for(j=0;j<W;j++){var d=x[p+j]-x[p+tau+j];s+=d*d}
+    run+=s;cm[tau]=run>0?s*tau/run:1;
+  }
+  var c=[];
+  for(tau=tmin;tau<tmax;tau++)if(cm[tau]<cm[tau-1]&&cm[tau]<=cm[tau+1]&&cm[tau]<0.4)c.push(tau);
+  c.sort(function(a,b){return cm[a]-cm[b]});
+  return c.slice(0,4).map(function(t){var a=cm[t-1],b=cm[t],g=cm[t+1],den=a-2*b+g,dl=den>0?0.5*(a-g)/den:0;if(Math.abs(dl)>1)dl=0;return {f:sr/(t+dl),d:b}});
+}
+// 3) choose the best path through all candidates over time (octave jumps and
+// stray frames are expensive), the idea behind pYIN
+var UNV=0.3;
+function viterbi(F){
+  var n=F.length,cost=[],bp=[],t,s,q;
+  for(t=0;t<n;t++){
+    var k=F[t].c.length,row=[];
+    for(s=0;s<=k;s++)row.push(s<k?F[t].c[s].d+(F[t].sil?10:0):(F[t].sil?0:UNV));
+    cost.push(row);bp.push(new Array(k+1).fill(0));
+  }
+  for(t=1;t<n;t++){
+    var A=F[t-1].c,B=F[t].c;
+    for(s=0;s<=B.length;s++){
+      var best=1e9,arg=0;
+      for(q=0;q<=A.length;q++){
+        var tr;
+        if(s<B.length&&q<A.length)tr=Math.min(0.8,0.05*Math.abs(12*Math.log2(B[s].f/A[q].f)));
+        else if(s===B.length&&q===A.length)tr=0;else tr=0.15;
+        var v=cost[t-1][q]+tr;if(v<best){best=v;arg=q}
+      }
+      cost[t][s]+=best;bp[t][s]=arg;
+    }
+  }
+  var path=new Array(n),cur=0,bv=1e9;
+  for(s=0;s<cost[n-1].length;s++)if(cost[n-1][s]<bv){bv=cost[n-1][s];cur=s}
+  for(t=n-1;t>=0;t--){path[t]=cur;cur=bp[t][cur]}
+  return path;
+}
+// Full pitch track of a recording
+function track(raw,sr0,onProg){
+  var P=prep(raw,sr0),x=P.x,sr=P.sr;
+  var W=Math.round(sr*0.046),hop=Math.round(sr*0.0145),tmin=Math.max(2,Math.floor(sr/1500)),tmax=Math.floor(sr/65);
+  var F=[],pos=0,len=x.length,rmsA=[];
+  for(;pos+W+tmax+1<=len;pos+=hop){
+    var e=0;for(var j=0;j<W;j++)e+=x[pos+j]*x[pos+j];
+    rmsA.push(Math.sqrt(e/W));F.push({pos:pos});
+  }
+  var gate=Math.max(0.0025,0.06*pct(rmsA,.9));
+  return {x:x,sr:sr,W:W,hop:hop,tmin:tmin,tmax:tmax,F:F,rms:rmsA,gate:gate,len:len};
+}
+function trackRun(T,from,to){
+  for(var i=from;i<to&&i<T.F.length;i++){
+    var sil=T.rms[i]<T.gate;
+    T.F[i].sil=sil;T.F[i].c=sil?[]:yin(T.x,T.F[i].pos,T.sr,T.W,T.tmin,T.tmax);
+  }
+}
+function trackFinish(T){
+  var path=viterbi(T.F),n=T.F.length,m=new Array(n),d=new Array(n),hop=T.hop/T.sr,i;
+  for(i=0;i<n;i++){var c=T.F[i].c,s=path[i];if(s<c.length){m[i]=hz2m(c[s].f);d[i]=c[s].d}else{m[i]=NaN;d[i]=1}}
+  // median-of-3 smoothing, then drop very short voiced runs
+  var sm=m.slice();
+  for(i=1;i<n-1;i++)if(!isNaN(m[i-1])&&!isNaN(m[i])&&!isNaN(m[i+1]))sm[i]=med([m[i-1],m[i],m[i+1]]);
+  var s0=0;
+  for(i=0;i<=n;i++){
+    if(i===n||isNaN(sm[i])){if(i-s0>0&&i-s0<4)for(var k=s0;k<i;k++)sm[k]=NaN;s0=i+1}
+  }
+  return {m:sm,d:d,rms:T.rms,hop:hop,n:n,dur:T.len/T.sr};
+}
+
+// split a pitch track into steady notes
+function notesOf(tr){
+  var out=[],cur=null,n=tr.n,i,dev=0;
+  function close(e){if(cur&&e>=cur.s){cur.e=e;cur.dur=(cur.e-cur.s+1)*tr.hop;cur.med=med(tr.m.slice(cur.s,cur.e+1).filter(function(v){return !isNaN(v)}));out.push(cur)}cur=null}
+  for(i=0;i<n;i++){
+    var m=tr.m[i];
+    if(isNaN(m)){close(i-1);dev=0;continue}
+    if(!cur){cur={s:i};dev=0;continue}
+    var seg=tr.m.slice(Math.max(cur.s,i-7),i).filter(function(v){return !isNaN(v)}),md=med(seg);
+    if(Math.abs(m-md)>0.75){dev++;if(dev>=3){close(i-3);cur={s:i-2};dev=0}}else dev=0;
+  }
+  close(n-1);
+  return out.filter(function(x){return x.dur>=0.15});
+}
+function hnrOf(d){d=Math.min(0.6,Math.max(0.005,d));return 10*Math.log10((1-d)/d)}
+// vibrato, steadiness for one note
+function noteStats(tr,nt){
+  var v=[],i;for(i=nt.s;i<=nt.e;i++)if(!isNaN(tr.m[i]))v.push((tr.m[i]-nt.med)*100);
+  var w=Math.max(3,Math.round(0.3/tr.hop)),base=[],r=[];
+  for(i=0;i<v.length;i++){var a=Math.max(0,i-(w>>1)),b=Math.min(v.length,i+(w>>1)+1);base.push(mean(v.slice(a,b)));r.push(v[i]-base[i])}
+  var cross=0,state=0;
+  for(i=0;i<r.length;i++){if(r[i]>6&&state!==1){if(state===-1)cross++;state=1}else if(r[i]<-6&&state!==-1){if(state===1)cross++;state=-1}}
+  var rate=nt.dur>0?cross/2/nt.dur:0,ext=0.5*(pct(r,.95)-pct(r,.05));
+  var vib=nt.dur>=0.6&&cross>=5&&rate>=3.5&&rate<=8.5&&ext>=18;
+  // steadiness: spread of the pitch around its slow trend
+  var steady=sd(v.map(function(x,k){return x-base[k]*(vib?1:0)}));
+  var hn=[];for(i=nt.s;i<=nt.e;i++)if(!isNaN(tr.m[i]))hn.push(hnrOf(tr.d[i]));
+  return {vib:vib,rate:rate,ext:ext,steady:vib?sd(v.map(function(x,k){return x-base[k]})):sd(v),hnr:med(hn)};
+}
+function slotAnalyse(kind,raw,sr,onDone,onProg){
+  var T=track(raw,sr),i=0,CH=40;
+  (function step(){
+    trackRun(T,i,i+CH);i+=CH;
+    if(onProg)onProg(Math.min(1,i/Math.max(1,T.F.length)));
+    if(i<T.F.length)setTimeout(step,0);
+    else{
+      var tr=trackFinish(T),nt=notesOf(tr),peak=0,clip=0;
+      for(var k=0;k<raw.length;k+=7){var a=Math.abs(raw[k]);if(a>peak)peak=a;if(a>0.985)clip++}
+      onDone({kind:kind,tr:tr,notes:nt,dur:raw.length/sr,peak:peak,clip:clip/(raw.length/7),p90rms:pct(T.rms,.9)});
+    }
+  })();
+}
+
+// ================= INTERPRETATION =================
+var TYPES=[
+ {n:'Soprano',lo:60,hi:84,c:70.5,satb:'Soprano'},
+ {n:'Mezzo-soprano',lo:57,hi:81,c:67,satb:'Soprano 2 or Alto 1'},
+ {n:'Alto (contralto)',lo:53,hi:77,c:64.5,satb:'Alto'},
+ {n:'Tenor',lo:48,hi:72,c:58.5,satb:'Tenor'},
+ {n:'Baritone',lo:45,hi:69,c:55,satb:'Tenor 2 or Bass 1'},
+ {n:'Bass',lo:40,hi:64,c:51,satb:'Bass'}
+];
+function classify(lo,hi,ctr,spk){
+  var sc=TYPES.map(function(t){
+    var d=ctr-t.c,center=Math.exp(-d*d/(2*2.6*2.6));
+    var ov=Math.max(0,Math.min(hi,t.hi)-Math.max(lo,t.lo)),un=Math.max(hi,t.hi)-Math.min(lo,t.lo),over=un>0?ov/un:0;
+    var s=0.65*center+0.35*over;
+    if(!isNaN(spk)){var e=spk-(t.c-11),sp=Math.exp(-e*e/(2*4*4));s*=(0.8+0.2*sp)}
+    return s;
+  });
+  var tot=0;sc.forEach(function(x){tot+=x});
+  return TYPES.map(function(t,i){return {t:t,p:tot?sc[i]/tot:0}}).sort(function(a,b){return b.p-a.p});
+}
+function frames(slots,kinds){
+  var out=[];slots.forEach(function(s){if(kinds.indexOf(s.kind)<0)return;var tr=s.tr;for(var i=0;i<tr.n;i++)if(!isNaN(tr.m[i])&&tr.d[i]<0.2)out.push(tr.m[i])});return out;
+}
+function interpret(slots){
+  var R={warn:[]},sing=slots.filter(function(s){return s.kind!=='speak'}),spk=slots.filter(function(s){return s.kind==='speak'})[0];
+  var all=frames(slots,['glide','hold','song']);
+  // speaking pitch
+  var spkM=NaN;
+  if(spk){var sv=[];for(var i=0;i<spk.tr.n;i++)if(!isNaN(spk.tr.m[i])&&spk.tr.d[i]<0.25)sv.push(spk.tr.m[i]);
+    if(sv.length>=30){spkM=med(sv);
+      var rms=[];for(i=0;i<spk.tr.n;i++)if(!isNaN(spk.tr.m[i]))rms.push(20*Math.log10(spk.tr.rms[i]+1e-6));
+      var voicedT=sv.length*spk.tr.hop,runs=0,gap=0,pauses=0;
+      for(i=0;i<spk.tr.n;i++){if(isNaN(spk.tr.m[i])){gap++}else{if(gap*spk.tr.hop>0.3)pauses++;gap=0}}
+      // syllable estimate: energy peaks of the voiced frames
+      var sy=0,e=spk.tr.rms,sm=[];for(i=0;i<e.length;i++)sm.push((e[Math.max(0,i-1)]+e[i]+e[Math.min(e.length-1,i+1)])/3);
+      var th=0.5*pct(sm,.9);for(i=2;i<sm.length-2;i++)if(sm[i]>th&&sm[i]>sm[i-1]&&sm[i]>=sm[i+1]&&sm[i]>sm[i-2]&&sm[i]>=sm[i+2]&&!isNaN(spk.tr.m[i]))sy++;
+      R.speak={med:spkM,p10:pct(sv,.1),p90:pct(sv,.9),sd:sd(sv),pauses:pauses,rate:sy/Math.max(1,spk.dur-0.3*pauses),hnr:med(spk.notes.length?spk.notes.map(function(n){return noteStats(spk.tr,n).hnr}):[NaN]),dyn:pct(rms,.9)-pct(rms,.1),dur:spk.dur};
+    }else R.warn.push('The speaking recording had too little clear voice to measure. Speak a little louder, closer to the phone.');
+  }
+  if(all.length>=40){
+    var lo=pct(all,.02),hi=pct(all,.98),stable=frames(slots,['hold','song']),ctr,cl,ch,conf='';
+    if(stable.length>=60){cl=pct(stable,.15);ch=pct(stable,.85);ctr=(cl+ch)/2}
+    else{var sp=hi-lo;cl=lo+0.2*sp;ch=hi-0.2*sp;ctr=(lo+hi)/2;R.warn.push('No held-note or song recording yet, so your comfortable range is estimated from the slide only. Add task 3 or 4 for a better result.')}
+    R.lo=lo;R.hi=hi;R.cl=cl;R.ch=ch;R.rank=classify(lo,hi,ctr,spkM);
+    var span=hi-lo;
+    if(span<7)R.warn.push('The measured range is narrow ('+Math.round(span)+' semitones). If you can sing wider, repeat the slide and go further up and down.');
+    var best=R.rank[0],sec=R.rank[1],data=sing.length;
+    R.certain=best.p>=0.5&&best.p-sec.p>=0.2?'Strong':(best.p-sec.p<0.1?'Unclear':'Likely');
+    if(data===1&&R.certain==='Strong')R.certain='Likely';
+  }else if(sing.length)R.warn.push('Not enough clear singing was found. Sing louder or closer to the phone, in a quieter room.');
+  // singing quality from steady notes
+  var st=[];sing.forEach(function(s){if(s.kind==='glide')return;s.notes.forEach(function(n){if(n.dur>=0.25)st.push({n:n,s:s})})});
+  if(st.length>=3){
+    var cx=0,cy=0;st.forEach(function(o){var d=o.n.med-Math.round(o.n.med);cx+=Math.cos(2*Math.PI*d);cy+=Math.sin(2*Math.PI*d)});
+    var off=Math.atan2(cy,cx)/(2*Math.PI),res=st.map(function(o){var m=o.n.med-off;return (m-Math.round(m))*100});
+    var within=res.filter(function(r){return Math.abs(r)<=25}).length/res.length;
+    R.acc={off:off*100,sd:sd(res),within:within,n:st.length};
+    var byPc={};st.forEach(function(o,i){var pc=Math.round(o.n.med-off),k=mname(pc);(byPc[k]=byPc[k]||[]).push(res[i])});
+    var drift=[];Object.keys(byPc).forEach(function(k){if(byPc[k].length>=2&&Math.abs(mean(byPc[k]))>=20)drift.push({k:k,v:mean(byPc[k])})});
+    drift.sort(function(a,b){return Math.abs(b.v)-Math.abs(a.v)});R.acc.drift=drift.slice(0,3);
+    var stats=st.map(function(o){return noteStats(o.s.tr,o.n)}),longs=stats.filter(function(x,i){return st[i].n.dur>=0.6});
+    if(longs.length){
+      var vb=longs.filter(function(x){return x.vib});
+      R.vib={share:vb.length/longs.length,rate:vb.length?mean(vb.map(function(x){return x.rate})):0,ext:vb.length?mean(vb.map(function(x){return x.ext})):0,n:longs.length};
+      var nv=longs.filter(function(x){return !x.vib});R.steady=nv.length?med(nv.map(function(x){return x.steady})):NaN;
+    }
+    R.hnr=med(stats.map(function(x){return x.hnr}).filter(function(v){return !isNaN(v)}));
+    R.longest=Math.max.apply(null,st.map(function(o){return o.n.dur}));
+    var rr=[];sing.forEach(function(s){if(s.kind==='glide')return;for(var i=0;i<s.tr.n;i++)if(!isNaN(s.tr.m[i]))rr.push(20*Math.log10(s.tr.rms[i]+1e-6))});
+    R.dyn=pct(rr,.9)-pct(rr,.1);
+  }
+  // possible register break (experimental), from the slide
+  sing.forEach(function(s){
+    if(s.kind!=='glide')return;var tr=s.tr,j=[];
+    for(var i=1;i<tr.n;i++)if(!isNaN(tr.m[i])&&!isNaN(tr.m[i-1])&&Math.abs(tr.m[i]-tr.m[i-1])>1.6)j.push({at:(tr.m[i]+tr.m[i-1])/2,sz:Math.abs(tr.m[i]-tr.m[i-1])});
+    j.sort(function(a,b){return b.sz-a.sz});R.breaks=j.slice(0,2);
+  });
+  // recording problems
+  slots.forEach(function(s){
+    if(s.clip>0.002)R.warn.push('One recording is distorted (too loud). Hold the phone farther away.');
+    if(s.p90rms<0.01)R.warn.push('One recording is very quiet, which makes pitch tracking less reliable.');
+  });
+  var totalV=0;sing.forEach(function(s){for(var i=0;i<s.tr.n;i++)if(!isNaN(s.tr.m[i]))totalV+=s.tr.hop});
+  if(sing.length&&totalV<15)R.warn.push('Only '+Math.round(totalV)+' seconds of singing were measured. 30 seconds or more is better.');
+  R.warn=R.warn.filter(function(w,i,a){return a.indexOf(w)===i});
+  return R;
+}
+
+// ================= UI =================
+var slots={},ctx=null,stream=null,proc=null,chunks=null,liveKind=null,liveTimer=null,tStart=0;
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function setSt(k,t){document.querySelector('#s-'+k+' .st').textContent=t}
+function accept(kind,res){slots[kind]=res;document.querySelector('#s-'+kind+' .done').hidden=false;setSt(kind,'Analysed '+res.dur.toFixed(1)+' s of audio.');show()}
+function runSlot(kind,raw,sr){
+  setSt(kind,'Analysing…');
+  slotAnalyse(kind,raw,sr,function(r){accept(kind,r)},function(p){setSt(kind,'Analysing… '+Math.round(p*100)+'%')});
+}
+function oct(sp){return (sp/12).toFixed(1)}
+function fmtNote(m){return mname(m)+' ('+Math.round(440*Math.pow(2,(m-69)/12))+' Hz)'}
+function dl(box,items){box.innerHTML='';items.forEach(function(it){var dt=el('dt','',it[0]);if(it[2]){dt.appendChild(el('span','chip '+it[2],it[3]))}box.appendChild(dt);box.appendChild(el('dd','',it[1]))})}
+function show(){
+  var list=Object.keys(slots).map(function(k){return slots[k]}),R=interpret(list);
+  $('out').hidden=false;
+  if(R.rank){
+    var b=R.rank[0],s=R.rank[1];
+    $('vt').textContent=(R.certain==='Unclear'?b.t.n+' or '+s.t.n:b.t.n);
+    var c=$('vconf');c.textContent=R.certain+' match';c.className='chip '+(R.certain==='Strong'?'good':R.certain==='Likely'?'mid':'low');
+    $('vnote').textContent=R.certain==='Unclear'?'Your voice sits between '+b.t.n+' and '+s.t.n+'. More recordings, especially held notes, will help.':R.certain==='Likely'?'Next closest: '+s.t.n+' ('+Math.round(s.p*100)+'%).':'Clear difference from the next closest type, '+s.t.n+'.';
+    var bars=$('vbars');bars.innerHTML='';
+    R.rank.forEach(function(r){var row=el('div');row.appendChild(el('span','',r.t.n));var tr=el('div','tr'),i=el('i');i.style.width=Math.round(r.p*100)+'%';tr.appendChild(i);row.appendChild(tr);row.appendChild(el('span','',Math.round(r.p*100)+'%'));bars.appendChild(row)});
+    $('satb').textContent='In a choir (SATB) this usually means: '+b.t.satb+'.';
+    var rows=[['Full range',mname(R.lo)+' to '+mname(R.hi)+'  ('+Math.round(R.hi-R.lo)+' semitones, about '+oct(R.hi-R.lo)+' octaves)'],
+      ['Comfortable range (tessitura)',mname(R.cl)+' to '+mname(R.ch)+'. This is where your voice sits best, and it matters most for voice type.'],
+      ['Typical '+b.t.n+' range',mname(b.t.lo)+' to '+mname(b.t.hi)]];
+    if(R.breaks&&R.breaks.length)rows.push(['Possible register change (experimental)','A sudden pitch jump appeared near '+R.breaks.map(function(x){return mname(x.at)}).join(' and ')+'. This is where the voice often changes gear. Treat it as a hint only.']);
+    dl($('rng'),rows);
+  }else{$('vt').textContent='Not enough singing yet';$('vconf').textContent='';$('vconf').className='';$('vnote').textContent='Record task 2, 3 or 4 to see your range and voice type.';$('vbars').innerHTML='';$('satb').textContent='';dl($('rng'),[['Range','Needs a singing recording.']])}
+  var q=[];
+  if(R.acc){
+    var A=R.acc,lab=A.within>=0.85&&A.sd<16?['good','Excellent']:A.within>=0.7?['good','Good']:A.within>=0.5?['mid','Fair']:['low','Needs work'];
+    var t='Reached the notes within 25 cents '+Math.round(A.within*100)+'% of the time, with a spread of about '+Math.round(A.sd)+' cents ('+A.n+' notes). '+(Math.abs(A.off)>=15?'Your notes sit about '+Math.abs(Math.round(A.off))+' cents '+(A.off<0?'flat':'sharp')+' of standard pitch. That is not a problem if you sing without accompaniment, only if you sing along with an instrument.':'Your tuning is close to standard pitch.');
+    if(A.drift&&A.drift.length)t+=' You tend to drift on '+A.drift.map(function(d){return d.k+' ('+(d.v<0?'flat ':'sharp ')+Math.abs(Math.round(d.v))+' cents)'}).join(', ')+'.';
+    q.push(['Pitch accuracy',t,lab[0],lab[1]]);
+  }
+  if(R.vib){
+    var V=R.vib,vl=V.share>=0.5?'Natural vibrato':V.share>0?'Some vibrato':'Straight tone';
+    q.push(['Vibrato',V.share>0?Math.round(V.share*100)+'% of your longer notes have vibrato, averaging '+V.rate.toFixed(1)+' pulses a second and about '+Math.round(V.ext)+' cents wide. A pleasant vibrato is usually 5 to 7 pulses a second.':'No vibrato found in '+V.n+' longer notes, so your tone is straight. That is a style choice, and it is normal in choirs.','',vl]);
+    q[q.length-1][2]=V.share>0&&(V.rate<4.2||V.rate>7.8)?'mid':'good';
+  }
+  if(!isNaN(R.steady)){var sl=R.steady<12?['good','Steady']:R.steady<22?['mid','Slight wobble']:['low','Unsteady'];q.push(['Pitch steadiness on held notes','Your held notes wander by about '+Math.round(R.steady)+' cents. Under 12 is very steady.',sl[0],sl[1]])}
+  if(!isNaN(R.hnr)){var h=R.hnr>=18?['good','Clear']:R.hnr>=10?['mid','Slightly airy']:['low','Airy or rough'];q.push(['Tone clarity','Your tone measured about '+Math.round(R.hnr)+' dB clearer than its noise. Below about 10 dB can mean an airy voice, a noisy room or a distant phone.',h[0],h[1]])}
+  if(!isNaN(R.dyn))q.push(['Volume control','Your loudness varies over about '+Math.round(R.dyn)+' dB while singing. '+(R.dyn<6?'That is very even, or you may be singing at one level. Try softer and louder notes.':R.dyn<18?'That is a healthy range.':'That is a large swing. Check that the phone distance stayed the same.')]);
+  if(R.longest)q.push(['Longest held note',R.longest.toFixed(1)+' seconds. This is a simple guide to breath support.']);
+  dl($('qual'),q.length?q:[['Singing quality','Record task 3 (held notes) or task 4 (a song) to measure accuracy, vibrato and steadiness.']]);
+  if(R.speak){
+    var S=R.speak;$('spk').hidden=false;
+    var spread=(S.p90-S.p10)/2,exp=S.sd<1.5?['mid','Fairly flat']:S.sd<4.5?['good','Natural']:['good','Very expressive'];
+    dl($('spkd'),[['Average speaking pitch',fmtNote(S.med)+'. Speaking pitch sits in the lower part of your range, so it supports the voice type above but does not decide it.'],
+      ['Pitch movement','About '+S.sd.toFixed(1)+' semitones of movement.'+(S.sd<1.5?' Speech with very little pitch movement can sound monotone.':''),exp[0],exp[1]],
+      ['Speaking speed','About '+S.rate.toFixed(1)+' syllables a second (rough estimate). Everyday speech is about 3 to 6.'],
+      ['Pauses',S.pauses+' pause'+(S.pauses===1?'':'s')+' longer than a third of a second in '+S.dur.toFixed(0)+' seconds.'],
+      ['Loudness',S.dyn<8?'Quite even.':'Varies by about '+Math.round(S.dyn)+' dB.']]);
+  }else $('spk').hidden=true;
+  var w=$('warn');w.innerHTML='';R.warn.forEach(function(t){w.appendChild(el('div','warn',t))});
+  if(!R.warn.length)w.appendChild(el('p','note','No problems found with the recordings.'));
+}
+
+// ---- live recording with a real-time pitch readout ----
+function endLive(){
+  if(liveTimer){clearTimeout(liveTimer);liveTimer=null}
+  if(proc){proc.onaudioprocess=null;try{proc.disconnect()}catch(e){}proc=null}
+  if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
+  var c=ctx;ctx=null;if(c)try{c.close()}catch(e){}
+  $('live').hidden=true;
+}
+function concat(a){var n=0,i;for(i=0;i<a.length;i++)n+=a[i].length;var o=new Float32Array(n),p=0;for(i=0;i<a.length;i++){o.set(a[i],p);p+=a[i].length}return o}
+function livePitch(d,sr){
+  var f=sr>=32000?2:1,n=Math.floor(d.length/f),x=new Float32Array(n),e=0,i;
+  for(i=0;i<n;i++){x[i]=f===2?0.5*(d[2*i]+d[2*i+1]):d[i];e+=x[i]*x[i]}
+  var s=sr/f,W=Math.round(s*0.046),tmax=Math.floor(s/65),tmin=Math.floor(s/1500);
+  if(Math.sqrt(e/n)<0.004||n<W+tmax+2){$('lnote').textContent='\u2013';$('lhz').textContent='Sing or speak now';return}
+  var c=yin(x,n-W-tmax-1,s,W,tmin,tmax);
+  if(!c.length||c[0].d>0.25){$('lhz').textContent='Listening\u2026';return}
+  var m=hz2m(c[0].f),r=Math.round(m),cents=(m-r)*100;
+  $('lnote').textContent=mname(r);$('lhz').textContent=Math.round(c[0].f)+' Hz, '+(cents>=0?'+':'')+Math.round(cents)+' cents';
+  $('lneedle').style.left=(50+Math.max(-50,Math.min(50,cents)))*0.96+'%';
+}
+var TITLE={speak:'Recording your speaking voice',glide:'Recording your slide',hold:'Recording held notes',song:'Recording your song'};
+function startLive(kind){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setSt(kind,'Live recording is not available here. Use Upload instead.');return}
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(function(s){
+    stream=s;ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.resume)ctx.resume();
+    var src=ctx.createMediaStreamSource(s);proc=ctx.createScriptProcessor(4096,1,1);chunks=[];liveKind=kind;
+    proc.onaudioprocess=function(e){var d=e.inputBuffer.getChannelData(0);chunks.push(new Float32Array(d));livePitch(d,ctx.sampleRate)};
+    src.connect(proc);proc.connect(ctx.destination);
+    $('livet').textContent=TITLE[kind];$('live').hidden=false;$('live').scrollIntoView({block:'center'});
+    liveTimer=setTimeout(function(){$('stop').click()},90000);
+  }).catch(function(){setSt(kind,'Microphone is blocked. Allow it in the browser, or use Upload.')});
+}
+$('stop').onclick=function(){
+  if(!chunks)return;var sr=ctx?ctx.sampleRate:44100,k=liveKind,raw=concat(chunks);chunks=null;endLive();
+  if(raw.length<sr*2){setSt(k,'That was too short. Record at least a few seconds.');return}
+  runSlot(k,raw,sr);
+};
+$('cancel').onclick=function(){chunks=null;endLive()};
+Array.prototype.forEach.call(document.querySelectorAll('[data-live]'),function(b){b.onclick=function(){if(ctx)return;startLive(b.getAttribute('data-live'))}});
+Array.prototype.forEach.call(document.querySelectorAll('[data-up]'),function(inp){
+  inp.onchange=function(e){
+    var f=e.target.files&&e.target.files[0],k=inp.getAttribute('data-up');if(!f)return;
+    setSt(k,'Reading '+f.name+'…');
+    var rd=new FileReader();rd.onerror=function(){setSt(k,'Could not read that file.')};
+    rd.onload=function(){
+      var AC=window.AudioContext||window.webkitAudioContext,dc=new AC();
+      dc.decodeAudioData(rd.result,function(ab){
+        var n=ab.length,mono=new Float32Array(n),ch=ab.numberOfChannels;
+        for(var c=0;c<ch;c++){var d=ab.getChannelData(c);for(var i=0;i<n;i++)mono[i]+=d[i]/ch}
+        var sr=ab.sampleRate;dc.close();
+        if(n<sr*2){setSt(k,'That clip is too short.');return}
+        if(n>sr*180){mono=mono.subarray(0,sr*180);setSt(k,'Long file: analysing the first 3 minutes.')}
+        runSlot(k,mono,sr);
+      },function(){setSt(k,'That file could not be decoded. Try MP3, WAV or M4A.')});
+    };
+    rd.readAsArrayBuffer(f);e.target.value='';
+  };
+});
+$('reset').onclick=function(){slots={};$('out').hidden=true;Array.prototype.forEach.call(document.querySelectorAll('.slot'),function(s){s.querySelector('.done').hidden=true;s.querySelector('.st').textContent=''});window.scrollTo(0,0)};
+//TESTHOOK
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+})();
+</script>
+</body>
+</html>
