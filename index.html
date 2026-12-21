@@ -103,7 +103,7 @@ function nn(pc,fl){return (fl?FL:SH)[((pc%12)+12)%12]}
 var KKM=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],KKN=[6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
 var TPM=[5,2,3.5,2,4.5,4,2,4.5,2,3.5,1.5,4],TPN=[5,2,3.5,4.5,2,4,2,4.5,3.5,2,1.5,4];
 var MAJ_S=[0,2,4,5,7,9,11],MIN_S=[0,2,3,5,7,8,10];
-var CFG={swV:1.0,swS:0.8,wb:0.12,we:0.08,peak:4,hmax:6,amode:2,wwin:50,nf:1,sf:0.9};
+var CFG={swV:1.0,swS:0.8,wb:0.12,we:0.08,peak:4,hmax:6,amode:2,wwin:50,nf:1,sf:0.9,pm:0.5};
 var N=16384,mode='voice',shift=0,instLabel='Concert pitch',NZ=null;
 var $=function(id){return document.getElementById(id)};
 var statusEl=$('status'),barsEl=$('bars'),labelsEl=$('labels');
@@ -219,7 +219,7 @@ function rot(p,k){var q=[];for(var i=0;i<12;i++)q.push(p[(i-k+12)%12]);return q}
 function rank(c,bass,end){
   var bm=bass?Math.max.apply(null,bass):0,em=end?Math.max.apply(null,end):0,out=[];
   for(var k=0;k<12;k++)for(var m=0;m<2;m++){
-    var r=(corr(c,rot(m?KKN:KKM,k))+corr(c,rot(m?TPN:TPM,k)))/2;
+    var r=(1-CFG.pm)*corr(c,rot(m?KKN:KKM,k))+CFG.pm*corr(c,rot(m?TPN:TPM,k));
     out.push({k:k,minor:!!m,r:r,score:r+(bm?CFG.wb*bass[k]/bm:0)+(em?CFG.we*end[k]/em:0)});
   }
   out.sort(function(a,b){return b.score-a.score});
@@ -228,9 +228,27 @@ function rank(c,bass,end){
 function kname(c){return nn(c.k,useFlat(c.k,c.minor))+(c.minor?' minor':' major')}
 function dohOf(c){return c.minor?(c.k+3)%12:c.k}
 
-function analyse(){
+// While listening live, keep the shown key steady: it only changes when the
+// evidence clearly favours another key, or the same new key wins 3 updates in a row.
+var LS={id:null,pend:0,pk:null};
+function kid(c){return c.k*2+(c.minor?1:0)}
+function steady(r){
+  var top=r[0],cur=null,i;
+  if(LS.id!==null)for(i=0;i<r.length;i++)if(kid(r[i])===LS.id){cur=r[i];break}
+  if(!cur){LS.id=kid(top);LS.pend=0;LS.pk=null;return r}
+  if(kid(top)!==LS.id){
+    if(top.score-cur.score>0.04){LS.id=kid(top);LS.pend=0;LS.pk=null;return r}
+    if(LS.pk===kid(top))LS.pend++;else{LS.pk=kid(top);LS.pend=1}
+    if(LS.pend>=3){LS.id=kid(top);LS.pend=0;LS.pk=null;return r}
+    var o=r.slice();o.splice(o.indexOf(cur),1);o.unshift(cur);return o;
+  }
+  LS.pend=0;LS.pk=null;return r;
+}
+function analyse(stick){
   var s=tuneShift(acc.B),c=fold(acc.B,s),bass=sum(acc.Bs)>0?fold(acc.Bs,s):null,end=sum(acc.Be)>0?fold(acc.Be,s):null;
-  var r=rank(c,bass,end),best=r[0],second=null,i;
+  var r=rank(c,bass,end),second=null,i;
+  if(stick)r=steady(r);
+  var best=r[0];
   var rel=best.minor?{k:(best.k+3)%12,minor:false}:{k:(best.k+9)%12,minor:true};
   for(i=1;i<r.length;i++){if(!(r[i].k===rel.k&&r[i].minor===rel.minor)){second=r[i];break}}
   var gap=second?best.score-second.score:0,agree=0,total=0,parts=[];
@@ -255,8 +273,8 @@ function chipRow(box,items){box.innerHTML='';items.forEach(function(it){var d=el
 function mmss(t){t=Math.round(t);return Math.floor(t/60)+':'+('0'+(t%60)).slice(-2)}
 
 function render(){
-  if(acc.n<4)return;
-  var a=analyse();last=a;var b=a.best,fl=useFlat(b.k,b.minor),doh=dohOf(b),i,mx=0;
+  if(acc.n<(timer?2:4))return;
+  var a=analyse(!!timer);last=a;var b=a.best,fl=useFlat(b.k,b.minor),doh=dohOf(b),i,mx=0;
   for(i=0;i<12;i++)mx=Math.max(mx,a.c[i]);if(!mx)return;
   var scs=(b.minor?MIN_S:MAJ_S).map(function(s){return (b.k+s)%12});
   for(i=0;i<12;i++){
@@ -291,7 +309,7 @@ function render(){
 }
 
 function clearAll(){
-  resetAcc(0);last=null;dur=0;NZ=null;
+  resetAcc(0);last=null;dur=0;NZ=null;LS.id=null;LS.pend=0;LS.pk=null;
   $('key').textContent='\u2013';$('conf').className='chip';$('conf').textContent='No key yet';$('doh').textContent='';$('ikey').textContent='';
   $('scaleBox').hidden=true;$('tlBox').hidden=true;$('txCard').hidden=true;
   for(var i=0;i<12;i++){barEls[i].style.height='3px';barEls[i].className='bar';labEls[i].textContent=''}
@@ -346,7 +364,7 @@ $('mic').onclick=function(){
     var an=ctx.createAnalyser();an.fftSize=N;ctx.createMediaStreamSource(s).connect(an);
     var buf=new Float32Array(N),sr=ctx.sampleRate;$('mic').textContent='Stop';
     setStatus('Listening. Keep going for 15 to 30 seconds.');
-    timer=setInterval(function(){an.getFloatTimeDomainData(buf);if(frameAdd(buf,0,sr,-1,0.985))render()},150);
+    timer=setInterval(function(){an.getFloatTimeDomainData(buf);if(frameAdd(buf,0,sr,-1,0.994))render()},150);
   }).catch(function(){setStatus('Live listening is blocked on this page. Tap Record clip instead.',true)});
 };
 
