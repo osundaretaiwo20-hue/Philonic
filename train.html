@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Philonic Live Voice Training</title>
+<meta name="claude:search" content="Live voice training page of Philonic: sing into the microphone and watch a live pitch graph and gauges for pitch accuracy, steadiness, vibrato, tone clarity, volume control, breath length, scooping and drifting flat, with goals, tips, a reference tone, a hold-a-note exercise and saved progress. Works offline.">
+<meta name="theme-color" content="#002147">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f4efe6;--card:#fffdf8;--ink:#231f1a;--muted:#6f665a;--blue:#002147;--good:#2e8b57;--mid:#d89a14;--low:#c8402f;--line:#ddd3c2;--chip:#ebe4d3;--gold:#c8553d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1815;--card:#24211d;--ink:#f2ece0;--muted:#a69d8e;--line:#38332c;--chip:#2e2a25;--gold:#e8825f;--good:#4cc38a;--mid:#f0b429;--low:#ef6b5b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:600px;margin:0 auto;padding:18px 16px 56px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.logo{width:46px;height:46px;flex:none}
+h1{font:700 1.25rem/1.15 system-ui,sans-serif;margin:0}
+a.back{display:inline-block;margin:4px 0 14px;color:var(--ink);font-weight:600;text-decoration:none;border:2px solid var(--line);border-radius:12px;padding:8px 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.card h2{font:700 .8rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+button,.btn{font:600 .92rem system-ui,sans-serif;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);padding:11px 6px;cursor:pointer;text-align:center}
+.seg button[aria-pressed="true"]{border-color:var(--blue);background:var(--chip)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+label.t{display:block;font-size:.8rem;color:var(--muted);margin:6px 0 3px}
+select,input[type=number]{width:100%;font:1rem system-ui,sans-serif;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.rec{display:block;width:100%;border:0;border-radius:16px;padding:18px;font:700 1.15rem system-ui,sans-serif;background:#002147;color:#fff;margin-bottom:10px}
+.rec.on{background:#b3261e}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.st{color:var(--muted);font-size:.92rem;min-height:1.4em;margin:6px 0}
+.room{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted)}
+.room i{width:12px;height:12px;border-radius:50%;background:var(--line);display:inline-block}
+.now{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;margin-bottom:8px}
+.now .nt{font:700 2.6rem/1 Georgia,serif;text-align:center}
+.now .ct{font-weight:700}
+.meter{position:relative;height:16px;border-radius:8px;background:var(--chip);margin:8px 0 2px}
+.meter .zone{position:absolute;left:35%;width:30%;top:0;bottom:0;background:var(--good);opacity:.28;border-radius:8px}
+.meter .zone2{position:absolute;left:45%;width:10%;top:0;bottom:0;background:var(--good);opacity:.4}
+.meter i{position:absolute;top:-4px;width:5px;height:24px;border-radius:3px;background:var(--ink);left:50%;transition:left .06s}
+canvas{width:100%;height:230px;display:block;border-radius:12px;background:var(--chip)}
+.g{padding:10px 0;border-top:1px solid var(--line)}
+.g:first-child{border-top:0}
+.gh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.gh b{font-size:.95rem}.gh span{font-size:.88rem;color:var(--muted);text-align:right}
+.bar{position:relative;height:10px;border-radius:5px;background:var(--chip);margin:7px 0 3px}
+.bar i{display:block;height:100%;border-radius:5px;background:var(--line);width:0;transition:width .15s}
+.bar u{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--ink);opacity:.55;border-radius:2px}
+.g small{color:var(--muted);font-size:.78rem}
+.good i{background:var(--good)}.mid i{background:var(--mid)}.low i{background:var(--low)}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--chip);font-weight:700;font-size:.8rem}
+.ck{list-style:none;margin:0;padding:0}.ck li{display:flex;gap:8px;padding:5px 0;font-size:.92rem}.ck li b{width:1.4em;color:var(--muted)}.ck li.y b{color:var(--good)}
+.tip{background:var(--chip);border-radius:12px;padding:12px;font-size:.95rem;margin-top:8px}
+.big{font:700 2.8rem/1 Georgia,serif}
+.score{display:flex;align-items:center;gap:14px}
+.prog{display:grid;gap:6px;margin-top:8px;font-size:.88rem}
+.prog div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0}
+details{margin-top:6px}summary{cursor:pointer;font-weight:600}
+.note{font-size:.82rem;color:var(--muted)}
+.warn{background:var(--chip);border-radius:12px;padding:10px 12px;font-size:.9rem;margin:8px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg class="logo" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="22" fill="#002147"/><g stroke="#fff" stroke-opacity=".25" stroke-width="1.1"><path d="M8 24H88M8 34H88M8 44H88M8 54H88M8 64H88"/></g><g stroke="#fff" fill="none" stroke-linecap="round"><path d="M19.5 50V70M24.5 48.5V68.5" stroke-width="1.8"/><path d="M15 57.5L29 54.5M15 66.5L29 63.5" stroke-width="3.2"/><path d="M73.2 76V58C73.6 65 82 65 81 72" stroke-width="2.3"/></g><ellipse cx="68" cy="76" rx="5.4" ry="3.9" transform="rotate(-22 68 76)" fill="#fff"/><rect x="39.8" y="43" width="6.6" height="37" rx="3.3" fill="#fff"/><g transform="rotate(-22 56 38)"><ellipse cx="56" cy="38" rx="19" ry="14" fill="#fff"/><ellipse cx="56" cy="38" rx="11" ry="6.2" fill="#002147"/></g></svg>
+<h1>Live voice training</h1>
+</header>
+<a class="back" href="./">&larr; Back to Philonic</a>
+
+<div class="card">
+<h2>Practice mode</h2>
+<div class="seg"><button id="m-free" aria-pressed="true">Free singing</button><button id="m-key" aria-pressed="false">Stay in a key</button><button id="m-hold" aria-pressed="false">Hold a note</button></div>
+<div id="p-key" hidden>
+<div class="row"><div><label class="t" for="tk">Key</label><select id="tk"></select></div><div><label class="t" for="ts">Scale</label><select id="ts"><option value="maj">Major</option><option value="min">Minor</option></select></div></div>
+<div class="row"><button id="pk1">Play key note</button><button id="pk2">Play scale</button></div>
+</div>
+<div id="p-hold" hidden>
+<label class="t" for="tn">Note to hold</label><select id="tn"></select>
+<div class="row"><button id="ph1">Play the note</button><button id="ph2" disabled style="opacity:.6">Goal: wobble under 10 cents</button></div>
+</div>
+<p class="note" style="margin-top:10px">Reference tones pause the microphone while they play. Headphones are best for practice.</p>
+</div>
+
+<button class="rec" id="rec">Record live</button>
+<p class="st" id="st">Tap Record live. The app listens to the room for 2 seconds first, then you sing.</p>
+<div class="room"><i id="rl"></i><span id="rt">Room check not done yet</span></div>
+
+<div class="card" id="live" hidden>
+<h2>Right now</h2>
+<div class="now"><div class="nt" id="nt">&ndash;</div><div><div class="ct" id="ct">Sing or hum a note</div><div class="note" id="hz"></div>
+<div class="meter"><div class="zone"></div><div class="zone2"></div><i id="needle"></i></div><div class="note">flat &larr; &rarr; sharp (green zone = within 25 cents)</div></div></div>
+<canvas id="cv"></canvas>
+<div class="tip" id="tip">Tips will appear here as you sing.</div>
+<div id="exbox" hidden style="margin-top:10px"><b id="exh">0.0 s</b> <span class="note" id="exn"></span></div>
+</div>
+
+<div class="card" id="gcard" hidden>
+<h2>Your voice, live</h2><div id="gauges"></div></div>
+<div class="card" id="ccard" hidden><h2>Goals</h2><div class="score"><div class="big" id="sc">0</div><div><b>Training score</b><div class="note" id="scn">Meets goals as you sing</div></div></div><ul class="ck" id="ck"></ul></div>
+
+<div class="card" id="sumcard" hidden><h2>Session summary</h2><div id="sum"></div></div>
+
+<div class="card"><h2>Your progress</h2><canvas id="pc" style="height:140px"></canvas><div class="prog" id="hist"></div>
+<details><summary>Change my goals</summary><div id="goals"></div><div class="row"><button id="gres">Reset goals</button><span></span></div></details>
+<div class="row"><button id="hclr">Clear history</button><span></span></div></div>
+<p class="note">These readings are a training guide, not a medical check or a replacement for a teacher. Vibrato and steadiness need a held note. Noisy rooms, background music and other voices reduce accuracy, and the room light tells you when that is happening.</p>
+</main>
+<script>
+(function(){
+var NOTE=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+var $=function(id){return document.getElementById(id)};
+function mname(m){m=Math.round(m);return NOTE[((m%12)+12)%12]+(Math.floor(m/12)-1)}
+function hz2m(f){return 12*Math.log2(f/440)+69}
+function m2hz(m){return 440*Math.pow(2,(m-69)/12)}
+function pct(a,p){if(!a.length)return NaN;var s=a.slice().sort(function(x,y){return x-y});return s[Math.min(s.length-1,Math.max(0,Math.floor(p*(s.length-1)+.5)))]}
+function med(a){return pct(a,.5)}
+function mean(a){var s=0;for(var i=0;i<a.length;i++)s+=a[i];return a.length?s/a.length:NaN}
+function sd(a){var m=mean(a),s=0;for(var i=0;i<a.length;i++)s+=(a[i]-m)*(a[i]-m);return a.length>1?Math.sqrt(s/(a.length-1)):0}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
+function hnrOf(d){d=clamp(d,0.005,0.6);return 10*Math.log10((1-d)/d)}
+
+// ---------- FFT (used once, for the room check) ----------
+var FN=16384,fwin=new Float32Array(FN),fre=new Float32Array(FN),fim=new Float32Array(FN),frev=new Uint16Array(FN);
+for(var i=0;i<FN;i++)fwin[i]=0.5-0.5*Math.cos(2*Math.PI*i/(FN-1));
+(function(){var b=Math.log2(FN);for(var i=0;i<FN;i++){var r=0,x=i;for(var j=0;j<b;j++){r=(r<<1)|(x&1);x>>=1}frev[i]=r}})();
+function fft(){for(var size=2;size<=FN;size<<=1){var half=size>>1,step=-2*Math.PI/size;for(var s=0;s<FN;s+=size){for(var k=0;k<half;k++){var a=s+k,c=a+half,cs=Math.cos(step*k),sn=Math.sin(step*k),tr=fre[c]*cs-fim[c]*sn,ti=fre[c]*sn+fim[c]*cs;fre[c]=fre[a]-tr;fim[c]=fim[a]-ti;fre[a]+=tr;fim[a]+=ti}}}}
+// find steady tones (mains hum, fan whine) in the room recording
+function findHum(raw,sr){
+  var avg=new Float32Array(FN/2),n=0;
+  for(var p=0;p+FN<=raw.length&&n<8;p+=Math.floor(FN/2)){
+    for(var i=0;i<FN;i++){fre[frev[i]]=raw[p+i]*fwin[i];fim[frev[i]]=0}
+    fft();for(i=0;i<FN/2;i++)avg[i]+=Math.sqrt(fre[i]*fre[i]+fim[i]*fim[i]);n++;
+  }
+  if(!n)return [];
+  var bin=sr/FN,lo=Math.ceil(55/bin),hi=Math.min(FN/2-2,Math.floor(2200/bin)),W=Math.round(70/bin),out=[];
+  for(i=lo;i<=hi;i++){
+    if(!(avg[i]>avg[i-1]&&avg[i]>=avg[i+1]))continue;
+    var loc=[];for(var j=Math.max(1,i-W);j<=Math.min(FN/2-1,i+W);j+=2)loc.push(avg[j]);
+    var r=avg[i]/(med(loc)+1e-9);
+    if(r>6){var d=avg[i-1]-2*avg[i]+avg[i+1],dl=d<0?0.5*(avg[i-1]-avg[i+1])/d:0;out.push({f:(i+dl)*bin,r:r})}
+  }
+  out.sort(function(a,b){return b.r-a.r});return out.slice(0,8);
+}
+function notch(f0,q,sr){var w=2*Math.PI*f0/sr,al=Math.sin(w)/(2*q),a0=1+al,c=Math.cos(w);return {b0:1/a0,b1:-2*c/a0,b2:1/a0,a1:-2*c/a0,a2:(1-al)/a0,x1:0,x2:0,y1:0,y2:0}}
+
+// ================= LIVE ENGINE =================
+function Engine(srIn){
+  var f=srIn>=32000?2:1,sr=srIn/f,W=Math.round(sr*0.046),HOP=Math.round(sr*0.02),tmin=Math.max(2,Math.floor(sr/1500)),tmax=Math.floor(sr/65),need=W+tmax+2,hopS=HOP/sr;
+  var ring=new Float32Array(16384),wi=0,filled=0,since=0,work=new Float32Array(need),cm=new Float32Array(tmax+2);
+  var hpA=Math.exp(-2*Math.PI*70/srIn),hx=0,hy=0,notches=[],lp=0,lk=1-Math.exp(-2*Math.PI*2500/srIn),hf=0,tot=0,da=0,dn=0;
+  var E={sr:sr,hopS:hopS,phase:'room',gate:0.004,noise:0.002,humFreqs:[],muteUntil:0,target:{mode:'free'},notes:[],
+    fr:{t:[],m:[],d:[],db:[],br:[],dev:[],hn:[]},accIn:0,accN:0,roomRaw:[],roomRms:[],roomLen:0,low:[],clip:0,total:0,
+    phraseStart:-1,phraseLen:0,longPhrase:0,longNote:0,offC:0,offS:0,offN:0,off:0,cands:null};
+  var fr=E.fr,rec=[],lastM=null,lastF=-99,cur=null,dev=0,gap=0,nF=0;
+  function push(s){
+    ring[wi]=s;wi=(wi+1)&16383;if(filled<16384)filled++;since++;
+    if(filled>=need&&since>=HOP){since=0;frame()}
+  }
+  function sample(x){
+    var y=hpA*(hy+x-hx);hx=x;hy=y;
+    for(var k=0;k<notches.length;k++){var n=notches[k],o=n.b0*y+n.b1*n.x1+n.b2*n.x2-n.a1*n.y1-n.a2*n.y2;n.x2=n.x1;n.x1=y;n.y2=n.y1;n.y1=o;y=o}
+    lp+=lk*(y-lp);var h=y-lp;hf+=h*h;tot+=y*y;
+    if(f===2){da+=y;dn++;if(dn===2){push(da*0.5);da=0;dn=0}}else push(y);
+  }
+  function yin(){
+    var run=0,tau,j;cm[0]=1;
+    for(tau=1;tau<=tmax;tau++){var s=0;for(j=0;j<W;j++){var d=work[j]-work[tau+j];s+=d*d}run+=s;cm[tau]=run>0?s*tau/run:1}
+    var c=[];for(tau=tmin;tau<tmax;tau++)if(cm[tau]<cm[tau-1]&&cm[tau]<=cm[tau+1]&&cm[tau]<0.4)c.push(tau);
+    c.sort(function(a,b){return cm[a]-cm[b]});
+    return c.slice(0,4).map(function(t){var a=cm[t-1],b=cm[t],g=cm[t+1],den=a-2*b+g,dl=den>0?0.5*(a-g)/den:0;if(Math.abs(dl)>1)dl=0;return {f:sr/(t+dl),d:b}});
+  }
+  function devOf(m){
+    var T=E.target;
+    if(T.mode==='key'&&T.scale){var best=1e9,r=Math.round(m);for(var k=-2;k<=2;k++){var c=r+k;if(T.scale.indexOf(((c%12)+12)%12)>=0){var d=(m-c)*100;if(Math.abs(d)<Math.abs(best))best=d}}return best}
+    if(T.mode==='hold'){return (((m-T.note+6)%12+12)%12-6)*100}
+    var mm=m-E.off,c2=Math.round(mm);return (mm-c2)*100;
+  }
+  function frame(){
+    var start=(wi-need+16384)&16383,i;
+    for(i=0;i<need;i++)work[i]=ring[(start+i)&16383];
+    var e=0;for(i=need-W;i<need;i++)e+=work[i]*work[i];
+    var rms=Math.sqrt(e/W),br=10*Math.log10((hf+1e-12)/(tot+1e-12));hf=0;tot=0;
+    if(E.phase!=='live'){E.roomRms.push(rms);return}
+    var t=nF*hopS,m=NaN,dd=1,voiced=false,mute=E.muteUntil>t;
+    if(rms>E.gate&&!mute){
+      var c=yin(),pick=null;
+      if(c.length){
+        if(lastM!==null&&nF-lastF<=8){var bs=1e9;c.forEach(function(x){var s=x.d+0.05*Math.abs(hz2m(x.f)-lastM);if(s<bs){bs=s;pick=x}})}else pick=c[0];
+      }
+      if(pick&&pick.d<0.3){
+        m=hz2m(pick.f);dd=pick.d;
+        if(lastM!==null&&nF-lastF<=8&&Math.abs(m-lastM)>5&&dd>0.12){m=NaN;dd=1}   // a weak, far jump is usually noise or hum
+        else{
+          if(rec.length>=4){var md=med(rec);if(Math.abs(m-md)>10){var alt=m+(md>m?12:-12);if(Math.abs(alt-md)<2&&pick.d>0.08)m=alt}}
+          rec.push(m);if(rec.length>9)rec.shift();
+          if(rec.length>=3){var l3=rec.slice(-3);if(Math.max.apply(null,l3)-Math.min.apply(null,l3)<1.5)m=med(l3)}
+          voiced=true;lastM=m;lastF=nF;
+        }
+      }
+    }
+    var db=20*Math.log10(rms+1e-6);
+    if(!voiced&&!mute&&rms<2.5*E.noise){E.noise=0.98*E.noise+0.02*rms;E.gate=Math.max(0.004,3*E.noise)}
+    var idx=nF;fr.t.push(t);fr.m.push(voiced?m:NaN);fr.d.push(dd);fr.db.push(db);fr.br.push(br);fr.hn.push(voiced?hnrOf(dd):NaN);
+    var dv=NaN;
+    if(voiced){
+      if(dd<0.2){var fr1=m-Math.round(m);E.offC+=Math.cos(2*Math.PI*fr1);E.offS+=Math.sin(2*Math.PI*fr1);E.offN++;if(E.offN>=40)E.off=Math.atan2(E.offS,E.offC)/(2*Math.PI);E.low.push(m)}
+      dv=devOf(m);E.accN++;if(Math.abs(dv)<=25)E.accIn++;
+      if(E.phraseStart<0)E.phraseStart=idx;E.phraseLen=(idx-E.phraseStart)*hopS;if(E.phraseLen>E.longPhrase)E.longPhrase=E.phraseLen;
+    }else if(E.phraseStart>=0&&nF-lastF>20){E.phraseStart=-1;E.phraseLen=0}
+    fr.dev.push(dv);
+    noteStep(idx,voiced?m:NaN);nF++;
+  }
+  function noteStep(idx,m){
+    var i;
+    if(isNaN(m)){gap++;if(cur&&gap>=3)closeNote(idx-gap);return}
+    gap=0;
+    if(!cur){cur={s:idx};dev=0;return}
+    var seg=[];for(i=Math.max(cur.s,idx-7);i<idx;i++)if(!isNaN(fr.m[i]))seg.push(fr.m[i]);
+    if(Math.abs(m-med(seg))>0.75){dev++;if(dev>=3){closeNote(idx-3);cur={s:idx-2};dev=0}}else dev=0;
+  }
+  function closeNote(e){
+    if(!cur)return;var s=cur.s;cur=null;if(e<s)return;
+    var vals=[],dbs=[],hn=[],i;for(i=s;i<=e;i++)if(!isNaN(fr.m[i])){vals.push(fr.m[i]);dbs.push(fr.db[i]);hn.push(fr.hn[i])}
+    var dur=(e-s+1)*hopS;if(vals.length<6||dur<0.15)return;
+    var md=med(vals),v=vals.map(function(x){return (x-md)*100}),w=Math.max(3,Math.round(0.3/hopS)),base=[],r=[];
+    for(i=0;i<v.length;i++){var a=Math.max(0,i-(w>>1)),b=Math.min(v.length,i+(w>>1)+1);base.push(mean(v.slice(a,b)));r.push(v[i]-base[i])}
+    var cross=0,st=0;for(i=0;i<r.length;i++){if(r[i]>6&&st!==1){if(st===-1)cross++;st=1}else if(r[i]<-6&&st!==-1){if(st===1)cross++;st=-1}}
+    var rate=cross/2/dur,ext=0.5*(pct(r,.95)-pct(r,.05)),vib=dur>=0.6&&cross>=5&&rate>=3.5&&rate<=8.5&&ext>=18;
+    // slope (drift) and spread around the straight-line trend
+    var n=v.length,mx=(n-1)/2,sxy=0,sxx=0,my=mean(v);for(i=0;i<n;i++){sxy+=(i-mx)*(v[i]-my);sxx+=(i-mx)*(i-mx)}
+    var slope=sxx?sxy/sxx/hopS:0,det=v.map(function(x,k){return x-my-(sxx?sxy/sxx:0)*(k-mx)});
+    var head=Math.min(6,n>>1),scoop=head>=3?(med(vals.slice(1,head))-md)*100:0;
+    var inner=dbs.slice(Math.round(n*0.15),Math.max(Math.round(n*0.15)+3,Math.round(n*0.85)));
+    var note={t:fr.t[s],dur:dur,med:md,vib:vib,rate:rate,ext:ext,steady:sd(det),slope:slope,scoop:scoop,dbsd:sd(inner),hnr:med(hn.filter(function(x){return !isNaN(x)}))};
+    E.notes.push(note);if(dur>E.longNote)E.longNote=dur;if(E.onNote)E.onNote(note);
+  }
+  // public
+  E.feed=function(chunk){
+    for(var i=0;i<chunk.length;i++){var x=chunk[i];if(E.phase==='room'){E.roomLen++}else if(Math.abs(x)>0.985)E.clip++;sample(x)}
+    if(E.phase==='room')E.roomRaw.push(new Float32Array(chunk));
+    E.total+=chunk.length;
+  };
+  E.roomSeconds=function(){return E.roomLen/srIn};
+  E.finishRoom=function(){
+    var n=0,i;E.roomRaw.forEach(function(c){n+=c.length});var raw=new Float32Array(n),p=0;E.roomRaw.forEach(function(c){raw.set(c,p);p+=c.length});E.roomRaw=[];
+    var hum=findHum(raw,srIn);E.humFreqs=hum.map(function(h){return h.f});
+    // replay the room sound through the same filters to measure what noise is left
+    notches=E.humFreqs.map(function(h){return notch(h,40,srIn)});
+    hx=hy=lp=hf=tot=da=dn=0;wi=0;filled=0;since=0;E.phase='replay';E.roomRms=[];
+    for(i=0;i<raw.length;i+=4096)E.feed2(raw.subarray(i,Math.min(raw.length,i+4096)));
+    var rr=E.roomRms.slice(Math.round(E.roomRms.length*0.15));E.noise=Math.max(0.0005,med(rr.length?rr:[0.002]));E.gate=Math.max(0.004,3*E.noise);
+    hx=hy=lp=hf=tot=da=dn=0;wi=0;filled=0;since=0;for(i=0;i<notches.length;i++){var q=notches[i];q.x1=q.x2=q.y1=q.y2=0}
+    E.phase='live';
+  };
+  E.feed2=function(chunk){for(var i=0;i<chunk.length;i++)sample(chunk[i])};
+  E.devOf=devOf;E.time=function(){return nF*hopS};
+  E.metrics=function(winSec){
+    var N=fr.t.length,w=isFinite(winSec)?Math.round(winSec/hopS):N,a=Math.max(0,N-w),i,M={};
+    var inN=0,tN=0;for(i=a;i<N;i++)if(!isNaN(fr.dev[i])){tN++;if(Math.abs(fr.dev[i])<=25)inN++}
+    M.acc=tN>=25?100*inN/tN:null;M.accAll=E.accN>=25?100*E.accIn/E.accN:null;
+    var lim=isFinite(winSec)?5:1e9,held=E.notes.filter(function(n){return n.dur>=0.3}),nv=held.filter(function(n){return !n.vib}).slice(-lim),vb=held.filter(function(n){return n.dur>=0.6}).slice(-lim);
+    M.steady=nv.length?med(nv.map(function(n){return n.steady})):null;
+    if(vb.length){var vv=vb.filter(function(n){return n.vib});M.vib={share:vv.length/vb.length,rate:vv.length?mean(vv.map(function(n){return n.rate})):0,ext:vv.length?mean(vv.map(function(n){return n.ext})):0,n:vb.length}}else M.vib=null;
+    var tail=isFinite(winSec)?Math.round(3/hopS):N,h=[],br=[],vo=[],vdb=[];
+    for(i=Math.max(0,N-tail);i<N;i++)if(!isNaN(fr.m[i])){h.push(fr.hn[i]);br.push(fr.br[i]);vdb.push(fr.db[i])}
+    M.clarity=h.length>=15?med(h):null;M.bright=br.length>=15?med(br):null;
+    var dbs=[];for(i=a;i<N;i++)if(!isNaN(fr.m[i]))dbs.push(fr.db[i]);
+    M.dyn=dbs.length>=30?pct(dbs,.9)-pct(dbs,.1):null;
+    M.vol=nv.length?med(nv.map(function(n){return n.dbsd})):null;
+    var lg=held.filter(function(n){return n.dur>=1}).slice(-lim);M.drift=lg.length?lg[lg.length-1].slope:null;
+    var sc=E.notes.filter(function(n){return n.dur>=0.25}).slice(isFinite(winSec)?-10:-1e9);
+    M.scoop=sc.length>=3?100*sc.filter(function(n){return Math.abs(n.scoop)>30}).length/sc.length:null;
+    M.phrase=E.phraseLen;M.longPhrase=E.longPhrase;M.longNote=E.longNote;
+    M.lo=E.low.length>=20?pct(E.low,.02):null;M.hi=E.low.length>=20?pct(E.low,.98):null;
+    var nvoiced=0;for(i=0;i<N;i++)if(!isNaN(fr.m[i]))nvoiced++;M.voiced=nvoiced*hopS;M.dur=N*hopS;
+    M.snr=vdb.length>=15?med(vdb)-20*Math.log10(E.noise+1e-9):null;M.offC=E.off*100;M.nNotes=E.notes.length;
+    return M;
+  };
+  return E;
+}
+
+// ================= GOALS, SCORE, TIPS =================
+var GOALDEF={acc:85,steady:12,clarity:18,vol:3,drift:5,breath:5,scoop:20};
+var goals=(function(){try{var g=JSON.parse(localStorage.getItem('tr_goals')||'{}');return Object.assign({},GOALDEF,g)}catch(e){return Object.assign({},GOALDEF)}})();
+function saveGoals(){try{localStorage.setItem('tr_goals',JSON.stringify(goals))}catch(e){}}
+var st3=function(ok,mid){return ok?'good':mid?'mid':'low'};
+// each gauge: value text, state, bar fill (0-1), goal marker (0-1)
+var GAUGES=[
+ {id:'acc',name:'Pitch accuracy',hint:'Share of the last 10 seconds within 25 cents of the right note',g:function(M,G,T){if(M.acc==null)return null;var fr=M.acc/100;return {v:Math.round(M.acc)+'%',s:st3(M.acc>=G.acc,M.acc>=G.acc-15),f:fr,m:G.acc/100,score:clamp(M.acc/G.acc,0,1)}}},
+ {id:'steady',name:'Pitch steadiness',hint:'How little your held notes wander. Hold one note for 2 seconds.',g:function(M,G){if(M.steady==null)return null;return {v:Math.round(M.steady)+' cents',s:st3(M.steady<=G.steady,M.steady<=G.steady*1.8),f:clamp(M.steady/40,0,1),m:G.steady/40,score:clamp(1-(M.steady-G.steady)/(35-G.steady),0,1)}}},
+ {id:'vib',name:'Vibrato',hint:'A natural vibrato is 5 to 7 pulses a second. Straight tone is fine too.',g:function(M){if(!M.vib)return null;var V=M.vib;if(V.share<0.4)return {v:'Straight tone',s:'good',f:0,m:0.575,score:null};var ok=V.rate>=4.5&&V.rate<=7.2;return {v:V.rate.toFixed(1)+' a second, ±'+Math.round(V.ext)+' cents',s:ok&&V.ext<=70?'good':'mid',f:clamp(V.rate/10,0,1),m:0.575,score:ok?1:0.5}}},
+ {id:'clarity',name:'Tone clarity',hint:'How clear and focused the tone is. Low numbers mean airy, rough or a noisy room.',g:function(M,G){if(M.clarity==null)return null;return {v:Math.round(M.clarity)+' dB',s:st3(M.clarity>=G.clarity,M.clarity>=G.clarity-8),f:clamp(M.clarity/30,0,1),m:G.clarity/30,score:clamp((M.clarity-8)/(G.clarity-8),0,1)}}},
+ {id:'vol',name:'Volume control',hint:'How even your loudness stays inside each note',g:function(M,G){if(M.vol==null)return null;return {v:M.vol.toFixed(1)+' dB wobble',s:st3(M.vol<=G.vol,M.vol<=G.vol*1.8),f:clamp(M.vol/8,0,1),m:G.vol/8,score:clamp(1-(M.vol-G.vol)/(8-G.vol),0,1)}}},
+ {id:'drift',name:'Sagging or creeping',hint:'Does your pitch fall (flat) or rise (sharp) on long notes?',g:function(M,G){if(M.drift==null)return null;var a=Math.abs(M.drift);return {v:(a<2?'Level':(M.drift<0?'Sagging flat ':'Creeping sharp ')+a.toFixed(0)+' cents a second'),s:st3(a<=G.drift,a<=G.drift*2),f:clamp(a/20,0,1),m:G.drift/20,score:clamp(1-(a-G.drift)/(20-G.drift),0,1)}}},
+ {id:'breath',name:'Breath and phrase length',hint:'Your longest unbroken phrase this session',g:function(M,G){if(M.longPhrase<0.5)return null;return {v:M.longPhrase.toFixed(1)+' s (now '+M.phrase.toFixed(1)+' s)',s:st3(M.longPhrase>=G.breath,M.longPhrase>=G.breath*0.6),f:clamp(M.longPhrase/15,0,1),m:G.breath/15,score:clamp(M.longPhrase/G.breath,0,1)}}},
+ {id:'scoop',name:'Scooping into notes',hint:'Share of notes that start flat or sharp and slide in',g:function(M,G){if(M.scoop==null)return null;return {v:Math.round(M.scoop)+'% of notes',s:st3(M.scoop<=G.scoop,M.scoop<=G.scoop*2),f:clamp(M.scoop/100,0,1),m:G.scoop/100,score:clamp(1-(M.scoop-G.scoop)/(60-G.scoop),0,1)}}}
+];
+var WEIGHT={acc:30,steady:20,clarity:15,vol:10,vib:10,drift:10,scoop:5,breath:0};
+function overall(M,G){var s=0,w=0;GAUGES.forEach(function(g){var r=g.g(M,G);if(r&&r.score!=null&&WEIGHT[g.id]){s+=WEIGHT[g.id]*r.score;w+=WEIGHT[g.id]}});return w>=30?Math.round(100*s/w):null}
+function brightText(b){return b==null?null:b<-26?'Warm and dark':b<-14?'Balanced':'Bright'}
+function tips(M,G,T,snrBad){
+  var L=[];
+  if(snrBad)L.push([100,'The room is noisy compared with your voice. Move closer to the phone or find a quieter spot, so the readings can be trusted.']);
+  if(M.acc!=null&&M.acc<G.acc-15)L.push([90,T.mode==='key'?'Many notes are outside the key. Play the scale, sing it slowly, then try again.':'Slow down and aim for the centre of each note. Listen first, then sing.']);
+  if(M.drift!=null&&M.drift<-G.drift)L.push([85,'Your pitch sags on long notes. Keep the breath flowing steadily and think of the note rising slightly to the end.']);
+  if(M.drift!=null&&M.drift>G.drift)L.push([80,'Your pitch creeps sharp on long notes. Relax your throat and jaw and use less pressure.']);
+  if(M.steady!=null&&M.steady>G.steady*1.8)L.push([84,'Your held notes wobble. Breathe low, keep the ribs open, and let the air go out evenly.']);
+  if(M.scoop!=null&&M.scoop>G.scoop*2)L.push([70,'Many notes start under or over the pitch and slide in. Hear the note in your head first, then start right on it.']);
+  if(M.clarity!=null&&M.clarity<G.clarity-8)L.push([75,'The tone sounds airy or rough. Check the phone is about a hand\'s length away, and try an easier, more closed "oo" or "ee" vowel.']);
+  if(M.vol!=null&&M.vol>G.vol*1.8)L.push([60,'Your volume rises and falls inside notes. Aim for the same loudness from start to end.']);
+  if(M.vib&&M.vib.share>=0.4&&M.vib.rate>7.2)L.push([55,'Your vibrato is fast. Relax the jaw and tongue to slow it down.']);
+  if(M.vib&&M.vib.share>=0.4&&M.vib.rate<4.5)L.push([55,'Your vibrato is slow and wide. Keep the support steady and lighten the pressure.']);
+  if(Math.abs(M.offC)>=20&&T.mode==='free'&&M.nNotes>8)L.push([50,'You sing about '+Math.abs(Math.round(M.offC))+' cents '+(M.offC<0?'flat':'sharp')+' of standard pitch. That only matters if you sing with an instrument. Try "Stay in a key" with the reference note.']);
+  if(M.longPhrase!=null&&M.longPhrase>0&&M.longPhrase<G.breath*0.6)L.push([40,'Try holding one note for 5 seconds on a single breath to build breath control.']);
+  if(!L.length)return M.acc==null?'Sing or hum a steady note and the tips will start.':'Nice work. Keep the same breath and focus, and try a wider range of notes.';
+  L.sort(function(a,b){return b[0]-a[0]});return L[0][1];
+}
+
+// ================= UI =================
+var eng=null,ctx=null,stream=null,proc=null,lock=null,state='idle',roomT0=0,ui={timer:null,raf:0,yc:62,tip:'',tipAt:0};
+var mode='free',target={mode:'free'},ex={held:0,best:0,cur:0,devs:[]};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function setSt(t){$('st').textContent=t}
+// reference tone (the microphone is paused while it plays)
+var tctx=null;
+function tone(m,dur,when){
+  tctx=tctx||new (window.AudioContext||window.webkitAudioContext)();if(tctx.resume)tctx.resume();
+  var t=tctx.currentTime+(when||0),o=tctx.createOscillator(),o2=tctx.createOscillator(),g=tctx.createGain();
+  o.frequency.value=m2hz(m);o2.frequency.value=m2hz(m)*2;var g2=tctx.createGain();g2.gain.value=.18;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.03);g.gain.setTargetAtTime(0,t+dur-.25,.08);
+  o.connect(g);o2.connect(g2);g2.connect(g);g.connect(tctx.destination);o.start(t);o2.start(t);o.stop(t+dur);o2.stop(t+dur);
+  if(eng)eng.muteUntil=Math.max(eng.muteUntil,eng.time()+(when||0)+dur+.25);
+}
+function scaleOf(){var k=parseInt($('tk').value,10),mi=$('ts').value==='min',s=mi?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11];return s.map(function(x){return (k+x)%12})}
+function applyTarget(){
+  var t={mode:mode};
+  if(mode==='key'){t.scale=scaleOf();t.tonic=parseInt($('tk').value,10)}
+  if(mode==='hold')t.note=parseInt($('tn').value,10);
+  target=t;if(eng)eng.target=t;
+}
+function setMode(m){
+  mode=m;['free','key','hold'].forEach(function(x){$('m-'+x).setAttribute('aria-pressed',x===m)});
+  $('p-key').hidden=m!=='key';$('p-hold').hidden=m!=='hold';$('exbox').hidden=m!=='hold';applyTarget();
+  ex={held:0,best:0,cur:0,devs:[]};
+}
+(function(){var k=$('tk'),n=$('tn');for(var i=0;i<12;i++){var o=el('option','',NOTE[i]);o.value=i;k.appendChild(o)}
+  for(var m=40;m<=79;m++){var q=el('option','',mname(m));q.value=m;n.appendChild(q)}n.value=60})();
+$('m-free').onclick=function(){setMode('free')};$('m-key').onclick=function(){setMode('key')};$('m-hold').onclick=function(){setMode('hold')};
+$('tk').onchange=applyTarget;$('ts').onchange=applyTarget;$('tn').onchange=applyTarget;
+$('pk1').onclick=function(){var t=scaleOf()[0],m=48+((t-48)%12+12)%12;while(m<55)m+=12;tone(m,1.6)};
+$('pk2').onclick=function(){var sc=scaleOf(),m=48+((sc[0]-48)%12+12)%12;while(m<55)m+=12;var p=m;sc.forEach(function(pc,i){var q=p;while(q%12!==pc)q++;tone(q,.5,i*.55);p=q});tone(m+12,.8,7*.55)};
+$('ph1').onclick=function(){tone(parseInt($('tn').value,10),2)};
+
+// gauges
+var gEls={};
+(function(){var box=$('gauges');GAUGES.forEach(function(g){var d=el('div','g'),h=el('div','gh'),a=el('b','',g.name),v=el('span','','–'),bar=el('div','bar'),i=el('i'),u=el('u'),s=el('small','',g.hint);bar.appendChild(i);bar.appendChild(u);h.appendChild(a);h.appendChild(v);d.appendChild(h);d.appendChild(bar);d.appendChild(s);box.appendChild(d);gEls[g.id]={d:d,v:v,i:i,u:u,s:s,hint:g.hint}});
+  ['bright','range','tuning','time'].forEach(function(id){var d=el('div','g'),h=el('div','gh'),a=el('b','',{bright:'Tone brightness',range:'Range this session',tuning:'Your tuning',time:'Practice time'}[id]),v=el('span','','–');h.appendChild(a);h.appendChild(v);d.appendChild(h);$('gauges').appendChild(d);gEls[id]={v:v}})})();
+function paintGauges(M,G){
+  GAUGES.forEach(function(g){
+    var r=g.g(M,G,target),e=gEls[g.id];
+    if(!r){e.v.textContent='–';e.i.style.width='0';e.d.className='g';e.u.style.display='none';e.s.textContent=e.hint;return}
+    e.v.textContent=r.v;e.d.className='g '+r.s;e.i.style.width=Math.round(r.f*100)+'%';e.u.style.display='';e.u.style.left=Math.round(r.m*100)+'%';e.s.textContent=e.hint;
+  });
+  var bt=brightText(M.bright);gEls.bright.v.textContent=bt||'–';
+  gEls.range.v.textContent=M.lo!=null?mname(M.lo)+' to '+mname(M.hi):'–';
+  gEls.tuning.v.textContent=eng&&eng.accN>40?(Math.abs(M.offC)<12?'Close to standard pitch':Math.abs(Math.round(M.offC))+' cents '+(M.offC<0?'flat':'sharp')+' of standard'):'–';
+  var s=Math.round(M.dur);gEls.time.v.textContent=Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)+' ('+Math.round(M.voiced)+' s of singing)';
+  var ck=$('ck');ck.innerHTML='';var met=0,tot=0;
+  GAUGES.forEach(function(g){if(g.id==='vib')return;var r=g.g(M,G,target);var li=el('li',r&&r.s==='good'?'y':'');li.appendChild(el('b','',r&&r.s==='good'?'✓':'○'));li.appendChild(el('span','',g.name+' '+(r?'('+r.v+')':'(hold a note or keep singing)')));ck.appendChild(li);if(r){tot++;if(r.s==='good')met++}});
+  var sc=overall(M,G);$('sc').textContent=sc==null?'–':sc;
+  $('scn').textContent=(sc==null?'Keep singing to see your score. ':'')+met+' goals met right now';
+}
+// pitch graph
+function draw(){
+  var cv=$('cv'),dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  var cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue('--ink')||'#222',mu=cs.getPropertyValue('--muted')||'#777',line=cs.getPropertyValue('--line')||'#ccc',good=cs.getPropertyValue('--good')||'#2a8',mid=cs.getPropertyValue('--mid')||'#da2',low=cs.getPropertyValue('--low')||'#c42';
+  if(!eng)return;var fr=eng.fr,N=fr.t.length,win=Math.round(10/eng.hopS),a=Math.max(0,N-win);
+  // follow the singer's pitch smoothly
+  var recent=[];for(var i=Math.max(a,N-60);i<N;i++)if(!isNaN(fr.m[i]))recent.push(fr.m[i]);
+  var want=recent.length?med(recent):(target.mode==='hold'?target.note:(target.mode==='key'?60+target.tonic%12:ui.yc));
+  ui.yc+=(want-ui.yc)*0.08;var lo=ui.yc-8,hi=ui.yc+8,Y=function(m){return h-6-(m-lo)/(hi-lo)*(h-12)};
+  c.font='11px system-ui';c.textBaseline='middle';
+  for(var m=Math.ceil(lo);m<=Math.floor(hi);m++){
+    var pc=((m%12)+12)%12,nat=[0,2,4,5,7,9,11].indexOf(pc)>=0,ins=target.mode==='key'?target.scale.indexOf(pc)>=0:true;
+    var isT=(target.mode==='hold'&&((m-target.note)%12===0))||(target.mode==='key'&&pc===target.tonic);
+    c.strokeStyle=isT?good:line;c.globalAlpha=isT?0.9:(ins&&nat?0.9:0.35);c.lineWidth=isT?2:1;c.beginPath();c.moveTo(34,Y(m));c.lineTo(w,Y(m));c.stroke();
+    if(nat||isT){c.globalAlpha=ins?1:0.5;c.fillStyle=mu;c.fillText(mname(m),2,Y(m))}
+  }
+  c.globalAlpha=1;
+  for(i=a;i<N;i++){
+    if(isNaN(fr.m[i]))continue;var x=34+(i-a)/win*(w-34),dv=Math.abs(fr.dev[i]);
+    c.fillStyle=isNaN(dv)?mu:dv<=25?good:dv<=50?mid:low;
+    c.fillRect(x-1.5,Y(fr.m[i])-2,3.2,4);
+  }
+  ui.raf=requestAnimationFrame(draw);
+}
+function paintNow(){
+  if(!eng)return;var fr=eng.fr,N=fr.t.length,last=-1;
+  for(var i=N-1;i>=Math.max(0,N-6);i--)if(!isNaN(fr.m[i])){last=i;break}
+  if(last<0){$('nt').textContent='–';$('ct').textContent=state==='live'?'Sing or hum a note':'';$('hz').textContent='';$('needle').style.left='50%';return}
+  var m=fr.m[last],dv=fr.dev[last],near=target.mode==='hold'?target.note:Math.round(m-(target.mode==='free'?eng.off:0)+(target.mode==='key'&&!isNaN(dv)?-dv/100:0));
+  var nm=target.mode==='key'&&!isNaN(dv)?Math.round(m-dv/100):Math.round(m);
+  $('nt').textContent=mname(nm);
+  var d=isNaN(dv)?0:dv;
+  $('ct').textContent=(Math.abs(d)<=25?'In tune: ':d<0?'Flat: ':'Sharp: ')+(d>=0?'+':'')+Math.round(d)+' cents'+(target.mode==='key'&&Math.abs(d)>50?' (outside the key)':'');
+  $('hz').textContent=Math.round(m2hz(m))+' Hz';$('needle').style.left=(50+clamp(d,-50,50))+'%';
+}
+function paintRoom(M){
+  var e=$('rl'),t=$('rt');
+  if(!eng||state!=='live'){return}
+  var hum=eng.humFreqs.length?' Steady hum at '+eng.humFreqs.slice(0,2).map(function(f){return Math.round(f)+' Hz'}).join(' and ')+' was removed.':'';
+  var nd=20*Math.log10(eng.noise+1e-9);
+  if(M.snr==null){e.style.background='var(--line)';t.textContent='Room noise '+Math.round(nd+90)+' (relative). Sing to measure your voice against it.'+hum;return}
+  var good=M.snr>=25,mid=M.snr>=15;
+  e.style.background=good?'var(--good)':mid?'var(--mid)':'var(--low)';
+  t.textContent=(good?'Quiet room, readings are reliable.':mid?'Some room noise. Readings are fair.':'Room is too noisy for accurate readings. Move closer or find a quieter place.')+hum;
+}
+function tick(){
+  if(state==='room'){
+    var s=eng.roomSeconds();setSt('Stay quiet for a moment while the room is measured… '+Math.max(0,Math.ceil(2-s))+'');
+    if(s>=2){
+      eng.finishRoom();state='live';applyTarget();eng.target=target;setSt('Now sing. Keep the phone about a hand\'s length from your mouth.');
+      var hum=eng.humFreqs.length;$('rt').textContent='Room measured.'+(hum?' Steady hum removed.':'');$('live').hidden=false;$('gcard').hidden=false;$('ccard').hidden=false;
+      ui.raf=requestAnimationFrame(draw);
+    }
+    return;
+  }
+  if(state!=='live')return;
+  var M=eng.metrics(10);paintNow();paintGauges(M,goals);paintRoom(M);
+  var now=Date.now();
+  if(now-ui.tipAt>3500){var T=tips(M,goals,target,M.snr!=null&&M.snr<15);ui.tipAt=now;$('tip').textContent=T}
+  if(mode==='hold'){
+    var fr=eng.fr,N=fr.t.length,i=N-1,ok=false;
+    if(i>=0&&!isNaN(fr.m[i])&&Math.abs(fr.dev[i])<=50){ok=true}
+    if(ok){ex.cur+=0.1;ex.devs.push(fr.dev[i])}else{if(ex.cur>ex.best)ex.best=ex.cur;ex.cur=0;ex.devs=[]}
+    if(ex.cur>ex.best)ex.best=ex.cur;var w=ex.devs.slice(-30);
+    $('exh').textContent=ex.cur.toFixed(1)+' s on '+mname(target.note);$('exn').textContent='Best '+ex.best.toFixed(1)+' s'+(w.length>5?' · wobble '+Math.round(sd(w))+' cents (goal under 10)':'');
+  }
+}
+// start and stop
+$('rec').onclick=function(){if(state==='idle')start();else stop()};
+function start(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setSt('Live recording is not available in this browser.');return}
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(function(s){
+    stream=s;ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});if(ctx.resume)ctx.resume();
+    eng=Engine(ctx.sampleRate);var src=ctx.createMediaStreamSource(s);proc=ctx.createScriptProcessor(4096,1,1);
+    proc.onaudioprocess=function(e){eng.feed(e.inputBuffer.getChannelData(0))};src.connect(proc);proc.connect(ctx.destination);
+    state='room';$('rec').textContent='Stop and see my results';$('rec').className='rec on';$('sumcard').hidden=true;ex={held:0,best:0,cur:0,devs:[]};
+    ui.yc=62;applyTarget();eng.target=target;ui.timer=setInterval(tick,100);
+    try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){lock=l}).catch(function(){})}catch(e){}
+  }).catch(function(){setSt('The microphone is blocked. Allow it in your browser settings and try again.')});
+}
+function stop(){
+  var M=eng&&eng.phase==='live'?eng.metrics(Infinity):null,E=eng;
+  clearInterval(ui.timer);cancelAnimationFrame(ui.raf);
+  if(proc){proc.onaudioprocess=null;try{proc.disconnect()}catch(e){}proc=null}
+  if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
+  if(ctx){try{ctx.close()}catch(e){}ctx=null}
+  if(lock){try{lock.release()}catch(e){}lock=null}
+  state='idle';$('rec').textContent='Record live';$('rec').className='rec';
+  if(M&&M.voiced>=8)summary(M,E);else{setSt(M?'That was too short to measure. Sing for at least 10 seconds.':'Stopped.');$('live').hidden=true;$('gcard').hidden=true;$('ccard').hidden=true}
+}
+function summary(M,E){
+  var G=goals,sc=overall(M,G),rows=[],met=0,tot=0;
+  GAUGES.forEach(function(g){var r=g.g(M,G,target);if(r){rows.push([g.name,r.v,r.s]);if(g.id!=='vib'){tot++;if(r.s==='good')met++}}});
+  var box=$('sum');box.innerHTML='';
+  var top=el('div','score');top.appendChild(el('div','big',sc==null?'–':String(sc)));var tx=el('div');tx.appendChild(el('b','','Training score'));tx.appendChild(el('div','note',met+' of '+tot+' goals met · '+Math.round(M.voiced)+' s of singing in '+Math.round(M.dur)+' s'));top.appendChild(tx);box.appendChild(top);
+  var dl=el('div','prog');rows.forEach(function(r){var d=el('div');d.appendChild(el('span','',r[0]));var s=el('span','chip',r[1]);s.style.color='var(--'+(r[2])+')';d.appendChild(s);dl.appendChild(d)});box.appendChild(dl);
+  if(M.lo!=null)box.appendChild(el('p','note','Range this session: '+mname(M.lo)+' to '+mname(M.hi)+(brightText(M.bright)?'. Tone: '+brightText(M.bright)+'.':'')));
+  var focus=tips(M,G,target,M.snr!=null&&M.snr<15);box.appendChild(el('div','tip','Next time, focus on this: '+focus));
+  $('sumcard').hidden=false;$('sumcard').scrollIntoView({block:'start'});setSt('Session saved.');
+  saveSession({ts:Date.now(),dur:Math.round(M.dur),voiced:Math.round(M.voiced),score:sc,acc:M.accAll==null?null:Math.round(M.accAll),steady:M.steady==null?null:Math.round(M.steady),clarity:M.clarity==null?null:Math.round(M.clarity),met:met,tot:tot,mode:mode});
+}
+// progress history
+function loadH(){try{return JSON.parse(localStorage.getItem('tr_hist')||'[]')}catch(e){return[]}}
+function saveSession(s){try{var h=loadH();h.unshift(s);localStorage.setItem('tr_hist',JSON.stringify(h.slice(0,40)))}catch(e){}drawHist()}
+function drawHist(){
+  var h=loadH(),box=$('hist');box.innerHTML='';
+  var cv=$('pc'),dpr=window.devicePixelRatio||1,w=cv.clientWidth,ht=cv.clientHeight;cv.width=Math.round(w*dpr);cv.height=Math.round(ht*dpr);
+  var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,ht);
+  if(!h.length){box.appendChild(el('div','note','Your sessions are saved on this phone. Do a session to start your progress chart.'));return}
+  var pts=h.slice(0,14).reverse().filter(function(s){return s.score!=null}),cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue('--ink')||'#222',gd=cs.getPropertyValue('--good')||'#2a8',ln=cs.getPropertyValue('--line')||'#ccc';
+  c.strokeStyle=ln;c.lineWidth=1;[0,50,100].forEach(function(v){var y=ht-10-(v/100)*(ht-20);c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()});
+  if(pts.length){c.strokeStyle=gd;c.lineWidth=3;c.beginPath();pts.forEach(function(s,i){var x=10+(pts.length>1?i/(pts.length-1):0.5)*(w-20),y=ht-10-(s.score/100)*(ht-20);if(i)c.lineTo(x,y);else c.moveTo(x,y)});c.stroke();c.fillStyle=ink;pts.forEach(function(s,i){var x=10+(pts.length>1?i/(pts.length-1):0.5)*(w-20),y=ht-10-(s.score/100)*(ht-20);c.beginPath();c.arc(x,y,4,0,7);c.fill()})}
+  h.slice(0,6).forEach(function(s){var d=el('div');d.appendChild(el('span','',new Date(s.ts).toLocaleDateString()+' · '+Math.floor(s.dur/60)+':'+('0'+s.dur%60).slice(-2)));d.appendChild(el('span','chip','Score '+(s.score==null?'–':s.score)+' · '+s.met+'/'+s.tot+' goals'));box.appendChild(d)});
+}
+$('hclr').onclick=function(){try{localStorage.setItem('tr_hist','[]')}catch(e){}drawHist()};
+// goals editor
+var GL=[['acc','Pitch accuracy at least (%)'],['steady','Steadiness within (cents)'],['clarity','Tone clarity at least (dB)'],['vol','Volume wobble under (dB)'],['drift','Drift under (cents a second)'],['breath','Longest phrase at least (seconds)'],['scoop','Scooped notes under (%)']];
+function buildGoals(){var b=$('goals');b.innerHTML='';GL.forEach(function(g){b.appendChild(el('label','t',g[1]));var i=document.createElement('input');i.type='number';i.value=goals[g[0]];i.onchange=function(){var v=parseFloat(i.value);if(v>0){goals[g[0]]=v;saveGoals()}};b.appendChild(i)})}
+$('gres').onclick=function(){goals=Object.assign({},GOALDEF);saveGoals();buildGoals()};
+buildGoals();drawHist();setMode('free');
+//TESTHOOK
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+})();
+</script>
+</body>
+</html>
